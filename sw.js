@@ -1,6 +1,6 @@
 /* 实习日志 Pro · Service Worker
-   只缓存同源静态资源；AI 接口等跨域请求直接放行，不缓存。 */
-var CACHE = 'sjlog-pwa-v3';
+   导航请求绕过 HTTP 缓存；新版本激活时强制已打开页面刷新一次。 */
+var CACHE = 'sjlog-pwa-v4';
 var ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,9 @@ var ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(ASSETS);
+      return c.addAll(ASSETS.map(function (u) {
+        return new Request(u, { cache: 'reload' });
+      }));
     }).then(function () {
       return self.skipWaiting();
     })
@@ -31,6 +33,18 @@ self.addEventListener('activate', function (e) {
       }));
     }).then(function () {
       return self.clients.claim();
+    }).then(function () {
+      // 让仍打开的旧页面直接换成新版本（只跳一次）
+      return self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    }).then(function (list) {
+      return Promise.all(list.map(function (c) {
+        try {
+          var u = new URL(c.url);
+          if (u.searchParams.get('swv') === CACHE) return null;
+          u.searchParams.set('swv', CACHE);
+          return c.navigate(u.href).catch(function () {});
+        } catch (err) { return null; }
+      }));
     })
   );
 });
@@ -41,16 +55,13 @@ self.addEventListener('fetch', function (e) {
 
   var url;
   try { url = new URL(req.url); } catch (err) { return; }
-  if (url.origin !== location.origin) return; // 跨域（AI 接口）不接管
+  if (url.origin !== location.origin) return;
 
   if (req.mode === 'navigate') {
-    // 页面：先网络，失败回退缓存，保证更新能生效
     e.respondWith(
-      fetch(req).then(function (res) {
+      fetch(req, { cache: 'no-store' }).then(function (res) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) {
-          c.put('./index.html', copy);
-        });
+        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
         return res;
       }).catch(function () {
         return caches.match('./index.html').then(function (hit) {
