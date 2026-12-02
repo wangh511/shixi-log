@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>实习日志 · AI Pro</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="实习日志">
+<meta name="theme-color" content="#06060f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="description" content="实习日志AI生成器Pro - WH">
+<style>
+:root{--bg:#06060f;--sur:rgba(255,255,255,.03);--sur2:rgba(255,255,255,.06);--brd:rgba(255,255,255,.05);--brd2:rgba(255,255,255,.1);--tx:rgba(255,255,255,.93);--tx2:rgba(255,255,255,.6);--mu:rgba(255,255,255,.35);--a1:#a78bfa;--a2:#818cf8;--a3:#c084fc;--gr:#34d399;--rd:#f87171;--am:#fbbf24;--bl:#60a5fa;--or:#f59e0b;--mx:560px;--r:16px}
+body.light{--bg:#f4f2ff;--sur:rgba(0,0,0,.025);--sur2:rgba(0,0,0,.05);--brd:rgba(0,0,0,.06);--brd2:rgba(0,0,0,.1);--tx:rgba(0,0,0,.85);--tx2:rgba(0,0,0,.55);--mu:rgba(0,0,0,.3)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-family:"PingFang SC","Microsoft YaHei",-apple-system,sans-serif;background:var(--bg);color:var(--tx);min-height:100dvh;line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .4s,color .4s;overscroll-behavior:none}
+body.modal-open{overflow:hidden;position:fixed;width:100%}
+
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes inL{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes inR{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes inPop{0%{opacity:0;transform:scale(.8)}60%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px rgba(167,139,250,.15)}50%{box-shadow:0 0 40px rgba(167,139,250,.3)}}
+@keyframes bgShift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(80px,-40px) scale(1.1)}66%{transform:translate(-60px,50px) scale(.9)}}
+@keyframes ripple{0%{transform:scale(0);opacity:.5}100%{transform:scale(4);opacity:0}}
+@keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes toastIn{0%{transform:translateX(-50%) translateY(-20px);opacity:0}60%{transform:translateX(-50%) translateY(4px)}100%{transform:translateX(-50%) translateY(0);opacity:1}}
+@keyframes barPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}
+
+.bg{position:fixed;inset:0;z-index:-2;pointer-events:none}
+.bg::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(128,128,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(128,128,255,.012) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 50% at 50% 0%,#000 40%,transparent 70%)}
+.bg::after{content:'';position:absolute;width:600px;height:600px;border-radius:50%;filter:blur(160px);opacity:.06;background:var(--a1);top:-300px;left:-200px;animation:bgShift 22s ease-in-out infinite}
+.bg-orb2{position:fixed;width:400px;height:400px;border-radius:50%;filter:blur(140px);opacity:.04;pointer-events:none;z-index:-1;background:var(--a2);bottom:-200px;right:-150px;animation:bgShift 18s ease-in-out infinite reverse}
+.bg-orb3{position:fixed;width:250px;height:250px;border-radius:50%;filter:blur(100px);opacity:.03;pointer-events:none;z-index:-1;background:var(--a3);top:40%;left:60%;animation:bgShift 24s ease-in-out infinite}
+/* 移动端关闭重特效 */
+@media(pointer:coarse),(max-width:768px){
+  .bg::after,.bg-orb2,.bg-orb3{display:none}
+  .bg::before{background-size:60px 60px}
+  .nav{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .card:hover{transform:none;box-shadow:none}
+  .eng:hover{transform:none}
+  .btn1::after{display:none}
+  .ripple{display:none}
+  .hist-item{animation:none}
+  .sp-ring{display:none}
+  .sp-wh{filter:none!important}
+  #sp-parts{display:none}
+}
+
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.2);pointer-events:none;animation:ripple .6s ease-out forwards}
+
+.app{max-width:var(--mx);margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(60px + env(safe-area-inset-bottom,16px))}
+
+.hd{display:flex;align-items:center;justify-content:space-between;padding:18px 0 6px}
+.hd-l{display:flex;align-items:center;gap:10px}
+.hd-i{font-size:2rem;animation:pulse 3s ease-in-out infinite}
+.hd h1{font-size:1.25rem;font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.04em}
+.hd-badge{font-size:.5rem;padding:3px 8px;border-radius:8px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-weight:700;letter-spacing:.08em;transition:.3s}
+.thm{width:36px;height:36px;border-radius:50%;border:1px solid var(--brd2);background:var(--sur);font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.3s;touch-action:manipulation}
+.thm:active{transform:scale(.85)}
+
+.nav{display:flex;gap:3px;margin-bottom:14px;background:var(--sur);border-radius:13px;padding:3px;border:1px solid var(--brd);position:sticky;top:8px;z-index:10;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.nav-btn{flex:1;padding:10px;border:none;border-radius:11px;background:transparent;color:var(--mu);font-size:.75rem;font-weight:600;cursor:pointer;transition:.3s;font-family:inherit;letter-spacing:.04em;touch-action:manipulation}
+.nav-btn.on{background:var(--a1);color:#fff;box-shadow:0 2px 12px rgba(139,92,246,.3)}
+.tab{display:none;animation:in .3s ease}
+.tab.on{display:block}
+
+.card{background:var(--sur);border:1px solid var(--brd);border-radius:var(--r);padding:18px;margin-bottom:10px;transition:all .3s;contain:content}
+.card:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(0,0,0,.1)}
+.card:focus-within{border-color:rgba(167,139,250,.3)}
+.card-lbl{font-size:.6rem;letter-spacing:.16em;color:var(--a1);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+.inp,textarea{width:100%;padding:12px 14px;background:rgba(255,255,255,.02);border:1px solid var(--brd);border-radius:12px;color:var(--tx);font-size:max(.85rem,16px);font-family:inherit;transition:.25s;outline:none;-webkit-appearance:none}
+body.light .inp,body.light textarea{background:rgba(0,0,0,.015)}
+.inp:focus,textarea:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(167,139,250,.06)}
+textarea{min-height:100px;line-height:1.8;resize:vertical}
+.inp::placeholder,textarea::placeholder{color:rgba(128,128,128,.25)}
+input[type="date"]{color-scheme:dark}body.light input[type="date"]{color-scheme:light}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:360px){.row2{grid-template-columns:1fr}}
+
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag{padding:7px 14px;border-radius:20px;border:1px solid var(--brd);font-size:.7rem;cursor:pointer;transition:.2s;user-select:none;-webkit-user-select:none;color:var(--mu);min-height:34px;display:inline-flex;align-items:center;touch-action:manipulation}
+.tag:active{transform:scale(.94)}
+.tag.on{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border-color:transparent;font-weight:600}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 20px;border:none;border-radius:12px;font-size:max(.8rem,16px);font-weight:700;cursor:pointer;transition:.25s;font-family:inherit;min-height:44px;touch-action:manipulation}
+.btn:active{transform:scale(.96)}
+.btn1{width:100%;padding:16px;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3));color:#fff;font-size:max(.95rem,16px);letter-spacing:.04em;box-shadow:0 4px 24px rgba(139,92,246,.2);position:relative;overflow:hidden}
+.btn1::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,255,255,.1),transparent);transform:translateX(-100%);transition:.6s}
+.btn1:hover::after{transform:translateX(100%)}
+.btn1.dim{opacity:.4;pointer-events:none}
+.btn1.dim::after{display:none}
+.btn-sm{padding:7px 12px;font-size:max(.68rem,16px);border-radius:9px;background:var(--sur2);color:var(--tx);border:1px solid var(--brd);min-height:36px}
+.btn-sm:active{background:var(--brd2)}
+.btn-ok{background:linear-gradient(135deg,var(--gr),#22c55e);color:#fff;border:none;box-shadow:0 4px 16px rgba(52,211,153,.12)}
+.btn-bad{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.2);color:var(--rd)}
+.btn-gh{background:transparent;border:1px dashed var(--brd2);color:var(--mu);font-size:.65rem;padding:5px 10px;min-height:auto}
+
+.status{display:none;align-items:center;justify-content:center;gap:8px;padding:14px;color:var(--a1);font-size:.78rem}
+.dots{display:flex;gap:4px}.dots span{width:5px;height:5px;border-radius:50%;background:var(--a1);animation:dotB 1s infinite}
+.dots span:nth-child(2){animation-delay:.18s}.dots span:nth-child(3){animation-delay:.36s}
+@keyframes dotB{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
+
+.result{display:none;animation:in .4s ease}
+.score-bar{display:none;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:.72rem;font-weight:600;animation:inPop .4s ease}
+.score-bar.hi{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.15);color:var(--gr)}
+.score-bar.mi{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.15);color:var(--am)}
+.score-bar.lo{background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.15);color:var(--rd)}
+.preview{background:rgba(255,255,255,.015);border:1px solid var(--brd);border-radius:var(--r);padding:20px;font-size:.8rem;line-height:2.1;max-height:400px;overflow-y:auto;-webkit-overflow-scrolling:touch;contain:content}
+.preview h3{color:var(--a1);font-size:.84rem;margin:14px 0 2px;font-weight:700}
+.result-act{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* Engine cards */
+.eng-grid{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.eng{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:2px solid var(--brd);cursor:pointer;transition:all .25s;background:var(--sur);touch-action:manipulation;overflow:hidden;position:relative}
+.eng:hover{transform:translateX(3px)}
+.eng:active{transform:scale(.97)}
+.eng.on{border-color:var(--a1);background:linear-gradient(135deg,rgba(167,139,250,.06),rgba(129,140,248,.02))}
+.eng-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.eng-info{flex:1;min-width:0}
+.eng-name{font-size:.76rem;font-weight:800;color:var(--tx);margin-bottom:2px}
+.eng-tags{display:flex;gap:4px;flex-wrap:wrap}
+.eng-tag{font-size:.5rem;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.04);color:var(--mu)}
+.eng-check{width:20px;height:20px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:.55rem;color:#fff;flex-shrink:0}
+
+.key-row{padding-top:12px;border-top:1px solid var(--brd);margin-top:2px}
+.key-row .inp{font-family:monospace;font-size:max(.68rem,16px)}
+
+.tgl{position:relative;width:46px;height:26px;background:var(--brd2);border-radius:13px;cursor:pointer;transition:.3s;flex-shrink:0}
+.tgl.on{background:var(--a1)}
+.tgl::after{content:'';position:absolute;top:2px;left:2px;width:22px;height:22px;background:#fff;border-radius:50%;transition:.3s}
+.tgl.on::after{left:22px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0}
+.setting-label{font-size:.72rem;font-weight:600;color:var(--tx)}
+.setting-desc{font-size:.58rem;color:var(--mu);margin-top:2px;line-height:1.5}
+.setting-row .btn-sm{flex-shrink:0}
+
+.batch-ctrl{display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--brd)}
+.bar-wrap{height:3px;background:var(--brd);border-radius:2px;overflow:hidden;margin-top:8px}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--a1),var(--a3));border-radius:2px;transition:width .3s;width:0;animation:barPulse 2s ease-in-out infinite}
+
+.hist-item{display:flex;align-items:flex-start;gap:10px;background:var(--sur);border:1px solid var(--brd);border-radius:12px;padding:14px;margin-bottom:6px;cursor:pointer;transition:.2s;animation:inL .3s ease;animation-fill-mode:both}
+.hist-item:nth-child(1){animation-delay:0s}.hist-item:nth-child(2){animation-delay:.04s}.hist-item:nth-child(3){animation-delay:.08s}.hist-item:nth-child(4){animation-delay:.12s}.hist-item:nth-child(5){animation-delay:.16s}.hist-item:nth-child(6){animation-delay:.2s}.hist-item:nth-child(7){animation-delay:.24s}.hist-item:nth-child(8){animation-delay:.28s}.hist-item:nth-child(9){animation-delay:.32s}.hist-item:nth-child(10){animation-delay:.36s}
+.hist-item:active{background:var(--sur2);transform:scale(.98)}
+.hist-check{width:auto;margin:0;flex-shrink:0;margin-top:2px;accent-color:var(--a1)}
+
+/* Toast / Modal */
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(15,15,30,.97);color:#fff;padding:10px 22px;border-radius:24px;font-size:.76rem;z-index:999;opacity:0;pointer-events:none;border:1px solid rgba(255,255,255,.08);max-width:90vw;text-align:center}
+.toast.show{animation:toastIn .4s ease forwards}
+.cursor-blink{display:inline-block;width:2px;height:1em;background:var(--a1);margin-left:2px;vertical-align:text-bottom;animation:cursorBlink .8s infinite}
+.overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:var(--bg);border:1px solid var(--brd2);border-radius:18px;padding:24px;max-width:90vw;max-height:80vh;overflow-y:auto;-webkit-overflow-scrolling:touch;width:440px;animation:in .25s ease}
+.modal h3{color:var(--a1);margin-bottom:12px;font-size:.85rem}
+.modal-close{float:right;background:none;border:none;color:var(--mu);font-size:1.3rem;cursor:pointer;padding:4px}
+
+.foot{text-align:center;padding:20px 0 8px;font-size:.66rem;color:var(--mu)}
+.foot .by{display:inline-flex;align-items:center;gap:6px;padding:6px 16px;background:rgba(167,139,250,.04);border:1px solid rgba(167,139,250,.1);border-radius:20px;color:var(--a1);font-weight:600;font-size:.7rem}
+
+/* Confetti */
+.cfx-wrap{position:fixed;inset:0;pointer-events:none;z-index:998}
+.cfx{position:absolute;width:8px;height:8px;animation:cfxF 1.8s ease-out forwards}
+@keyframes cfxF{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(500px) rotate(900deg);opacity:0}}
+
+@media(min-width:768px){.app{max-width:640px;padding:20px 20px 80px}.hd h1{font-size:1.4rem}.preview{max-height:500px}.row2{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" style="position:fixed;inset:0;z-index:9999;background:#050510;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .5s,visibility .5s">
+<div id="sp-parts" style="position:absolute;inset:0;overflow:hidden;pointer-events:none"></div>
+<div style="position:absolute;width:280px;height:280px;border-radius:50%;border:1px solid rgba(167,139,250,.12);animation:spR 2s ease-out forwards" class="sp-ring"></div>
+<div style="position:absolute;width:180px;height:180px;border-radius:50%;border:1px solid rgba(129,140,248,.18);animation:spR 1.5s ease-out .1s forwards" class="sp-ring"></div>
+<div style="position:relative;z-index:1;text-align:center">
+<div style="font-size:4.5rem;font-weight:900;letter-spacing:.05em;background:linear-gradient(135deg,#a78bfa,#818cf8,#c084fc,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:spWH .9s cubic-bezier(.17,.67,.32,1.3) forwards;opacity:0;transform:scale(.3)" class="sp-wh">WH</div>
+<div style="font-size:.9rem;font-weight:600;color:rgba(255,255,255,.65);margin-top:8px;letter-spacing:.1em;animation:spUp .5s ease .45s forwards;opacity:0;transform:translateY(10px)">王豪 · ELmer</div>
+<div style="font-size:.65rem;color:rgba(255,255,255,.3);margin-top:14px;letter-spacing:.16em;animation:spUp .5s ease .65s forwards;opacity:0;transform:translateY(10px)">实习日志 AI 生成器</div>
+<div style="display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:3px 12px;border-radius:8px;background:rgba(167,139,250,.06);border:1px solid rgba(167,139,250,.1);animation:spUp .5s ease .8s forwards;opacity:0;transform:translateY(10px)"><span style="font-size:.5rem;color:var(--a1);font-weight:700;letter-spacing:.06em">V4PRO</span><span style="font-size:.45rem;color:var(--mu)">·</span><span style="font-size:.5rem;color:var(--mu)">🧪 疯子科学家</span></div></div>
+<div style="position:absolute;bottom:50px;left:50%;transform:translateX(-50%);display:flex;gap:3px"><div style="width:20px;height:2px;background:var(--a1);border-radius:1px;animation:spBar .7s ease infinite"></div><div style="width:20px;height:2px;background:var(--a2);border-radius:1px;animation:spBar .7s ease .12s infinite"></div><div style="width:20px;height:2px;background:var(--a3);border-radius:1px;animation:spBar .7s ease .24s infinite"></div><div style="width:20px;height:2px;background:#f59e0b;border-radius:1px;animation:spBar .7s ease .36s infinite"></div></div></div>
+<style>@keyframes spR{0%{transform:scale(.5);opacity:1}100%{transform:scale(2.5);opacity:0}}@keyframes spWH{0%{opacity:0;transform:scale(.3);filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1);filter:blur(0)}}@keyframes spUp{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}@keyframes spBar{0%,100%{opacity:.3;transform:scaleX(1)}50%{opacity:1;transform:scaleX(.35)}}.sp-dot{position:absolute;border-radius:50%;animation:spDot linear infinite}@keyframes spDot{0%{transform:translateY(105vh) scale(0);opacity:0}10%{opacity:.7}90%{opacity:.5}100%{transform:translateY(-5vh) scale(1);opacity:0}}</style>
+<script>(function(){var c=document.getElementById('sp-parts'),cl=['#a78bfa','#818cf8','#c084fc','#f59e0b','#60a5fa'];for(var i=0;i<40;i++){var d=document.createElement('div');d.className='sp-dot';d.style.left=Math.random()*100+'%';d.style.background=cl[Math.floor(Math.random()*cl.length)];d.style.animationDuration=(3+Math.random()*4)+'s';d.style.animationDelay=Math.random()*1.5+'s';d.style.width=d.style.height=(1.5+Math.random()*2.5)+'px';c.appendChild(d)}var _sw=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)?1200:2200;setTimeout(function(){var s=document.getElementById('splash');s.style.opacity='0';s.style.visibility='hidden';setTimeout(function(){s.remove()},800)},_sw)})();</script>
+
+<div class="bg"></div><div class="bg-orb2"></div><div class="bg-orb3"></div>
+<div class="app" id="app">
+
+<div class="hd">
+  <div class="hd-l"><span class="hd-i">✧</span><h1>实习日志 Pro</h1><span class="hd-badge" id="badge">DEEPSEEK</span></div>
+  <div style="display:flex;gap:6px;align-items:center"><div class="thm" id="pwa-btn" onclick="doInstall()" title="安装到桌面" style="display:none">📲</div><div class="thm" id="thm" onclick="togTheme()">🌙</div></div>
+</div>
+
+<div class="nav">
+  <div class="nav-btn on" data-tab="gen" onclick="swTab('gen')">✨ 生成</div>
+  <div class="nav-btn" data-tab="hist" onclick="swTab('hist')">📚 历史</div>
+  <div class="nav-btn" data-tab="set" onclick="swTab('set')">⚙️ 设置</div>
+</div>
+
+<!-- GEN -->
+<div class="tab on" id="tab-gen">
+  <div class="card"><div class="card-lbl">👤 基本信息</div>
+    <div class="row2"><input class="inp" id="name" placeholder="你的姓名"><input class="inp" type="date" id="date"><input class="inp" id="pos" placeholder="实习岗位" oninput="onPC();" style="grid-column:1/-1"></div>
+    <div id="prof-area" style="display:none;grid-column:1/-1;margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(167,139,250,.03);border:1px solid rgba(167,139,250,.07);font-size:.64rem;color:var(--tx2)"><span id="prof-desc"></span><span style="color:var(--a1);cursor:pointer;margin-left:6px;white-space:nowrap" onclick="edProf()">✏️</span></div>
+    <!-- 照片上传 -->
+    <input type="file" id="photos-inp" accept="image/*" multiple onchange="prevPhotos()" style="display:none">
+    <div class="card" style="margin-top:8px"><div class="card-lbl">🖼️ 工作照片 <span style="font-weight:400;font-size:.52rem;color:var(--mu)">（可选，最多5张）</span></div>
+      <div id="photo-prev" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
+      <div style="display:flex;gap:6px"><div class="btn btn-sm" onclick="$('photos-inp').click()">📁 选择照片</div><div class="btn btn-sm btn-gh" onclick="clearPhotos()">清空</div></div>
+    </div>
+    <div class="tag-row" style="grid-column:1/-1;margin-top:6px"><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('酒店礼宾','迎宾接待、帮客人提行李、回答客人咨询、安排车辆、快递收发、寄存服务')">🏨 礼宾</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('中餐实习生','迎宾引座、点菜下单、上菜服务、清理桌面、收银结账、摆台撤台')">🍽️ 中餐</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('养老护理员','老人日常护理、协助用餐、测量血压体温、翻身拍背、康复训练、陪老人聊天')">🧓 护理</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('前台接待','办理入住退房、接听电话、处理预订、解答客人问询、行李寄存、账单核对')">🛎️ 前台</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('客房服务','打扫客房、更换床品、补充客房用品、检查设施、处理客人需求、消毒清洁')">🛏️ 客房</span></div>
+  </div>
+
+  <div class="card"><div class="card-lbl">📝 今天做了什么 <span class="btn-gh" onclick="qFill()">💡 AI补全</span></div>
+    <textarea id="txt" placeholder="写关键词就够了&#10;迎宾 拿行李 回答客人咨询 安排车辆&#10;或者记流水账……" oninput="onTI();"></textarea>
+    <div class="tag-row" id="qt-row"></div>
+    <div id="sug-wrap" style="display:none;margin-top:8px"><div style="font-size:.6rem;color:var(--bl);margin-bottom:4px;letter-spacing:.06em">🤖 AI 发现你可能漏了这些</div><div class="tag-row" id="sug-list"></div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:4px"><span id="wc" style="font-size:.55rem;color:var(--mu)">0 字</span></div>
+  </div>
+
+  <div class="card"><div class="card-lbl">🎨 风格偏好</div>
+    <div class="tag-row" id="sty-row"><span class="tag" data-s="detail">详细场景</span><span class="tag" data-s="simple">简洁利落</span><span class="tag" data-s="team">团队协作</span><span class="tag" data-s="growth">成长反思</span><span class="tag" data-s="story">小故事感</span><span class="tag" data-s="formal">正式严谨</span></div>
+  </div>
+
+  <!-- BATCH -->
+  <div class="card" style="padding:12px 16px">
+    <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:.62rem;color:var(--mu);letter-spacing:.06em">📦 批量</span><div style="display:flex;gap:3px;background:var(--sur);border-radius:8px;padding:2px"><span id="m-s" onclick="setM('s')" style="padding:5px 12px;border-radius:6px;font-size:.6rem;font-weight:600;cursor:pointer;transition:.2s;background:var(--a1);color:#fff">单篇</span><span id="m-b" onclick="setM('b')" style="padding:5px 12px;border-radius:6px;font-size:.6rem;font-weight:600;cursor:pointer;transition:.2s;color:var(--mu)">批量</span></div></div>
+    <div class="batch-ctrl" id="bc">
+      <div style="display:flex;align-items:center;gap:4px;margin-bottom:8px;flex-wrap:wrap">
+        <input class="inp" type="date" id="pick-day" style="width:135px;padding:7px;font-size:.68rem">
+        <span class="btn btn-sm" onclick="addDay()" style="min-height:32px;padding:6px 12px;font-size:.65rem">＋ 添加</span>
+        <span class="btn-gh" onclick="deselAllDays()">清空</span>
+        <span style="font-size:.6rem;color:var(--a1);font-weight:700" id="sel-count">已选 0 天</span>
+      </div>
+      <div id="day-list" style="display:flex;flex-wrap:wrap;gap:4px;max-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
+      <div class="bar-wrap" id="bp-wrap" style="display:none;margin-top:8px"><div class="bar-fill" id="bp-fill"></div><div style="display:flex;justify-content:space-between;margin-top:4px"><span id="bp-st" style="font-size:.55rem;color:var(--mu)"></span><span class="btn-gh" onclick="cxlBatch()" style="color:var(--rd)">✕ 取消</span></div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-top:4px">
+    <div class="btn btn1" id="gbtn" onclick="gen()" style="flex:1"><span id="gbtxt">✨ AI 生成日志</span></div>
+    <div class="btn" id="surp-btn" onclick="surpriseMe()" style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:max(.75rem,16px);padding:16px 20px;white-space:nowrap;box-shadow:0 4px 20px rgba(245,158,11,.2);min-width:52px">🎲</div>
+  </div>
+  <div class="status" id="gst"><span id="gstxt">🤖 AI 撰写中</span><span class="dots"><span></span><span></span><span></span></span></div>
+  <div id="gerr" style="display:none;color:var(--rd);text-align:center;margin-top:6px;font-size:.7rem"></div>
+
+  <div class="result" id="rpan">
+    <div class="score-bar" id="sbar"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px"><span style="font-size:.68rem;color:var(--mu)">📄 生成结果 <span id="rsrc"></span></span>
+      <div style="display:flex;gap:4px;flex-wrap:wrap"><div class="btn btn-sm" onclick="gen()">🔄 换</div><div class="btn btn-sm" onclick="impLog()" id="imp-btn" style="display:none">🔧 增强</div><div class="btn btn-sm" onclick="cpTxt()">📋 复制</div><div class="btn btn-sm" onclick="cpRich()">📄 富文本</div></div></div>
+    <div class="preview" id="prev"></div>
+    <div class="result-act"><div class="btn btn-sm btn-ok" onclick="dlDoc()" style="flex:1">📥 下载 Word</div><div class="btn btn-sm" onclick="readAloud()">🔊 朗读</div></div>
+  </div>
+</div>
+
+<!-- HIST -->
+<div class="tab" id="tab-hist">
+  <div class="card" style="padding:10px"><input class="inp" id="hsearch" placeholder="🔍 搜索历史..." oninput="renHist()" style="font-size:max(.8rem,16px)"></div>
+  <div id="hlist"></div>
+  <div style="font-size:.58rem;color:var(--mu);text-align:center;padding:6px" id="hcnt"></div>
+  <div style="display:flex;gap:5px;margin-top:8px;align-items:center;flex-wrap:wrap">
+    <label style="display:flex;align-items:center;gap:3px;font-size:.58rem;color:var(--mu);cursor:pointer" id="sall-lbl"><input type="checkbox" id="sall" onchange="togSAllIt()" style="width:auto;margin:0;accent-color:var(--a1)"><span>全选</span></label>
+    <div class="btn btn-sm btn-bad" onclick="delSel()">🗑 删除选中</div>
+    <div class="btn btn-sm btn-bad" onclick="clrHist()" style="opacity:.5">全部清空</div>
+    <div class="btn btn-sm" onclick="expAll()">📦 TXT</div>
+    <div class="btn btn-sm btn-ok" onclick="expAllDocx()" style="flex:1">📘 导出全部 Word</div>
+  </div>
+</div>
+
+<!-- SET -->
+<div class="tab" id="tab-set">
+  <div class="card">
+    <div class="card-lbl">🤖 AI 引擎</div>
+    <div class="eng-grid" id="eng-grid"></div>
+    <div id="key-pan" style="display:none"><div class="key-row"><div style="font-size:.68rem;font-weight:600;color:var(--tx);margin-bottom:4px">🔑 API Key</div><div style="font-size:.55rem;color:var(--mu);margin-bottom:6px" id="key-hint"></div><div style="display:flex;gap:6px"><input class="inp" id="key-inp" placeholder="粘贴 API Key" oninput="svKey()" style="flex:1"><div class="btn btn-sm btn-bad" onclick="clrKey()">✕</div></div></div></div>
+  </div>
+  <div class="card"><div class="card-lbl">🎨 外观</div><div class="setting-row"><div class="setting-label">暗黑模式</div><div class="tgl on" id="tgl-dark" onclick="togTheme()"></div></div></div>
+  <div class="card"><div class="card-lbl">📲 安装 App</div>
+    <div class="setting-row"><div><div class="setting-label" id="pwa-state">添加到主屏幕</div><div class="setting-desc" id="pwa-desc">用浏览器打开本页后，可把「实习日志」加到手机桌面</div></div><div class="btn btn-sm" id="pwa-install2" onclick="doInstall()" style="display:none">安装</div></div>
+  </div>
+  <div class="card"><div class="card-lbl">🤖 智能</div><div class="setting-row"><div><div class="setting-label">智能建议</div><div class="setting-desc">输入时 AI 补全</div></div><div class="tgl on" id="tgl-sug" onclick="togSet('sug')"></div></div><div class="setting-row"><div><div class="setting-label">真实度评分</div><div class="setting-desc">生成后 AI 打分</div></div><div class="tgl on" id="tgl-score" onclick="togSet('score')"></div></div></div>
+  <div class="card"><div class="card-lbl">💼 岗位记忆 <span style="font-weight:400;font-size:.52rem;color:var(--mu)">（自动注入Prompt）</span></div><div id="prof-list" style="display:flex;flex-direction:column;gap:4px"><div style="font-size:.64rem;color:var(--mu);text-align:center;padding:12px">暂无</div></div><div class="btn btn-sm" onclick="addProf()" style="margin-top:8px;width:100%">＋ 新增</div></div>
+  <div class="card" style="text-align:center;padding:20px 16px;margin-top:6px;border-color:rgba(167,139,250,.1)">
+    <div style="font-size:.55rem;color:var(--mu);letter-spacing:.18em;margin-bottom:4px">DESIGNED & ENGINEERED BY</div>
+    <div style="font-size:1.2rem;font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:2px 0;letter-spacing:.06em">王 豪 · ELmer</div>
+    <div style="font-size:.55rem;color:var(--mu);margin-top:2px">✦ WH v4 Pro · 实习日志 AI ✦</div>
+    <div style="margin-top:8px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><span style="font-size:.58rem;color:var(--a1);opacity:.5">5引擎</span><span style="font-size:.58rem;color:var(--a2);opacity:.5">·</span><span style="font-size:.58rem;color:var(--a3);opacity:.5">Few-Shot</span><span style="font-size:.58rem;color:var(--a2);opacity:.5">·</span><span style="font-size:.58rem;color:var(--a1);opacity:.5">流式输出</span><span style="font-size:.58rem;color:var(--a2);opacity:.5">·</span><span style="font-size:.58rem;color:var(--a3);opacity:.5">ZIP⚡DOCX</span></div>
+  </div>
+</div>
+
+<div class="foot"><div class="by"><span style="color:var(--am);font-size:.5rem">◆</span> WH · ELmer <span style="color:var(--am);font-size:.5rem">◆</span></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="overlay" id="ovl"><div class="modal" id="ovl-c"></div></div>
+
+<script>
+// ========== STATE ==========
+var S={tab:'gen',dark:true,model:'deepseek',sug:true,score:true,last:'',lsrc:'',rscore:0,rtip:'',stOut:null,mode:'s',bxl:false,brun:false};
+var DB=null,PP={},_tBusy=false,_selDays=[],_photos=[];
+
+// ========== ENGINE CONFIG ==========
+var EN=[{id:'deepseek',n:'DeepSeek',e:'🧠',c:'var(--a1)',bg:'#a78bfa',tag:'国产之光',tags:'推理之王 · 中文顶级 · 性价比极高',u:'https://api.deepseek.com/v1/chat/completions',md:'deepseek-chat',reg:'platform.deepseek.com'},{id:'zhipu',n:'智谱AI',e:'☯️',c:'#3b82f6',bg:'#3b82f6',tag:'清华系',tags:'学术底蕴 · 多模态强 · GLM-4-Flash',u:'https://open.bigmodel.cn/api/paas/v4/chat/completions',md:'glm-4-flash',reg:'open.bigmodel.cn'},{id:'doubao',n:'豆包',e:'🫘',c:'#f59e0b',bg:'#f59e0b',tag:'字节跳动',tags:'火山引擎 · 工程化强 · 响应稳定',u:'https://ark.cn-beijing.volces.com/api/v3/chat/completions',md:'doubao-seed-1-6-flash-250615',reg:'console.volcengine.com/ark'},{id:'mimo',n:'MiMo',e:'📱',c:'#ef4444',bg:'#ef4444',tag:'小米生态',tags:'开源可部署 · 端侧AI · mimo-auto',u:'https://api.xiaomimimo.com/v1/chat/completions',md:'mimo-auto',reg:'api.xiaomimimo.com'},{id:'pollinations',n:'Pollinations',e:'🌐',c:'#34d399',bg:'#34d399',tag:'免费',tags:'零门槛 · 即开即用 · 无需Key',u:null,md:null,reg:null}];
+
+// ========== RIPPLE (仅桌面端) ==========
+var _isiOS=/iPad|iPhone|iPod/.test(navigator.userAgent),_isMobile=/Mobi|Android/.test(navigator.userAgent)||_isiOS;
+if(!_isMobile){function ripple(e,el){var r=document.createElement('div'),rect=el.getBoundingClientRect(),size=Math.max(rect.width,rect.height);r.className='ripple';r.style.width=r.style.height=size+'px';r.style.left=(e.clientX-rect.left-size/2)+'px';r.style.top=(e.clientY-rect.top-size/2)+'px';el.appendChild(r);setTimeout(function(){r.remove()},600)}document.addEventListener('click',function(e){var t=e.target.closest('.btn,.eng,.tag,.nav-btn,.thm');if(t)ripple(e,t)})}
+
+// ========== INIT ==========
+function boot(){
+  $('date').value=tdy();ldSet();ldP();initDB();rEnUI();
+  if(!lsGet('log-pro-s')){S.dark=!matchMedia('(prefers-color-scheme:light)').matches;apThm()}
+  document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&S.tab==='gen'&&!$('gbtn').classList.contains('dim')){e.preventDefault();gen()}});
+  $('sty-row').addEventListener('click',function(e){if(e.target.classList.contains('tag'))e.target.classList.toggle('on')});
+  $('ovl').addEventListener('click',function(e){if(e.target===this)clMod()});
+  onPC();initBD();initPWA();
+}
+function tdy(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function p2(n){return n<10?'0'+n:n}
+function $(id){return document.getElementById(id)}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsJSON(k,v){try{if(v!==undefined)localStorage.setItem(k,JSON.stringify(v));else return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return v===undefined?null:undefined}}
+
+// ========== THEME ==========
+function togTheme(){if(_tBusy)return;_tBusy=true;S.dark=!S.dark;apThm();svSet();$('tgl-dark').classList.toggle('on',S.dark);setTimeout(function(){_tBusy=false},300)}
+function apThm(){document.body.classList.toggle('light',!S.dark);$('thm').textContent=S.dark?'🌙':'☀️';var _tc=document.querySelector('meta[name="theme-color"]');if(_tc)_tc.setAttribute('content',S.dark?'#06060f':'#f4f2ff');upBadge()}
+function upBadge(){var m=S.model,en=EN.find(function(x){return x.id===m});$('badge').textContent=en?en.n.toUpperCase():'FREE';$('badge').style.background=en&&en.u?$('badge').style.background='linear-gradient(135deg,'+en.c+','+en.c+'dd)':'linear-gradient(135deg,var(--gr),#22c55e)'}
+
+// ========== SETTINGS ==========
+function ldSet(){var s=lsJSON('log-pro-s');if(s){S.dark=s.dark!==false;S.model=s.model||'deepseek';S.sug=s.sug!==false;S.score=s.score!==false;if(s.apikey)$('key-inp').value=s.apikey};apThm();apTgl()}
+function svSet(){lsSet('log-pro-s',JSON.stringify({dark:S.dark,model:S.model,sug:S.sug,score:S.score,apikey:$('key-inp').value}))}
+function apTgl(){$('tgl-dark').classList.toggle('on',S.dark);$('tgl-sug').classList.toggle('on',S.sug);$('tgl-score').classList.toggle('on',S.score);selEng(S.model)}
+function togSet(k){S[k]=!S[k];$('tgl-'+k).classList.toggle('on',S[k]);svSet()}
+function ldKey(id){return lsGet('log-key-'+id)||''}
+function svKey(){var k=$('key-inp').value;lsSet('log-key-'+S.model,k);svSet()}
+function clrKey(){$('key-inp').value='';svKey();toast('🔑 Key 已清除')}
+
+// ========== ENGINE UI ==========
+function rEnUI(){
+  $('eng-grid').innerHTML=EN.map(function(e){return '<div class="eng" id="eng-'+e.id+'" onclick="selEng(\''+e.id+'\')"><div class="eng-icon" style="background:linear-gradient(135deg,'+e.bg+','+e.bg+'dd)">'+e.e+'</div><div class="eng-info"><div class="eng-name">'+e.n+' <span style="font-size:.46rem;padding:1px 5px;border-radius:4px;background:'+e.bg+'18;color:'+e.bg+'">'+e.tag+'</span></div><div class="eng-tags">'+e.tags.split('·').map(function(t){return '<span class="eng-tag">'+t.trim()+'</span>'}).join('')+'</div></div><div class="eng-check" style="background:'+e.bg+'">✓</div></div>'}).join('')
+}
+function selEng(id){
+  S.model=id;svSet();upBadge();
+  document.querySelectorAll('.eng').forEach(function(el){el.classList.toggle('on',el.id==='eng-'+id);el.querySelector('.eng-check').style.display=el.id==='eng-'+id?'flex':'none'});
+  var en=EN.find(function(x){return x.id===id}),kp=$('key-pan');
+  if(en&&en.u){kp.style.display='block';$('key-hint').innerHTML='<a href="https://'+en.reg+'" target="_blank" style="color:var(--a1);font-weight:600">'+en.reg+'</a> 免费获取';$('key-inp').value=ldKey(id)}else{kp.style.display='none'}
+}
+
+// ========== TABS ==========
+function swTab(t){if(_std&&t!=='gen'&&S.tab!==t)pushH({tab:t});if(_std&&t==='gen'){try{history.replaceState({app:1},'')}catch(e){}}S.tab=t;document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});document.querySelectorAll('.tab').forEach(function(c){c.classList.toggle('on',c.id==='tab-'+t)});if(t==='hist')renHist();if(t==='set'){selEng(S.model);renPList()}}
+
+
+// ========== DB ==========
+function initDB(){var r=indexedDB.open('LogDBv2',1);r.onupgradeneeded=function(e){e.target.result.createObjectStore('logs',{keyPath:'id',autoIncrement:true})};r.onsuccess=function(e){DB=e.target.result};r.onerror=function(){}}
+function svLog(l){if(!DB)return;try{DB.transaction('logs','readwrite').objectStore('logs').add(l)}catch(e){}}
+function gtLogs(cb){if(!DB)return cb([]);var tx=DB.transaction('logs','readonly'),all=[];tx.objectStore('logs').openCursor().onsuccess=function(e){var c=e.target.result;if(c){all.push(c.value);c.continue()}else cb(all.reverse())}}
+function dlLog(id,cb){if(!DB)return(cb&&cb());DB.transaction('logs','readwrite').objectStore('logs').delete(id).oncomplete=cb}
+function clLogs(cb){if(!DB)return(cb&&cb());DB.transaction('logs','readwrite').objectStore('logs').clear().oncomplete=cb}
+
+// ========== QUICK TAGS ==========
+var QT={'酒店礼宾':['迎宾接待','帮客人提行李','回答客人咨询','安排车辆','大堂巡视','快递收发','引导客人到房间','协助办理入住','处理客人投诉','机器人送物'],'养老护理':['老人日常护理','协助用餐','房间清洁','陪老人聊天','测量血压体温','组织文娱活动','帮助老人服药','记录健康数据','翻身拍背','康复训练'],'餐厅服务':['迎宾引座','点菜下单','上菜服务','清理桌面','收银结账','处理客人投诉','备餐区协助','卫生打扫','摆台撤台'],'前台接待':['办理入住退房','接听电话','处理预订','解答客人问询','行李寄存','叫醒服务','账单核对','交接班记录','处理投诉'],'客房服务':['打扫客房','更换床品','补充客房用品','检查设施','处理客人需求','消毒清洁','送洗衣物','查房退房']};
+function onPC(){var v=$('pos').value.trim(),row=$('qt-row'),f=null;for(var k in QT){if(v.indexOf(k)>=0||k.indexOf(v)>=0){f=k;break}}if(!f&&QT['餐厅服务']&&/中餐|西餐|餐饮|传菜|后厨/.test(v))f='餐厅服务';if(f){row.innerHTML=QT[f].map(function(t){return '<span class="tag" data-w="'+t+'" onclick="adTag(this)">'+t+'</span>'}).join('');row.style.display='flex'}else{row.style.display=v.length>=2?'flex':'none';if(v.length>=2)row.innerHTML='<span class="tag" style="border-style:dashed;opacity:.5;cursor:default">💡 输入岗位匹配关键词</span>'};var pa=$('prof-area'),pd=$('prof-desc');if(v.length>=2){var desc=gtProf(v);if(desc){pd.textContent=desc;pa.style.display='block'}else{pa.style.display='block';pd.textContent='点击 ✏️ 记录此岗位职责'}}else{pa.style.display='none'};}
+function adTag(el){var ta=$('txt'),w=el.dataset.w;if(ta.value.indexOf(w)<0)ta.value=ta.value?ta.value+'、'+w:w;el.classList.toggle('on',ta.value.indexOf(w)>=0);upWC()}
+
+// ========== POSITION MEMORY ==========
+function ldP(){try{PP=JSON.parse(lsGet('log-pos')||'{}')}catch(e){PP={}}}
+function svP(){lsSet('log-pos',JSON.stringify(PP))}
+function nmP(p){return(p||'').trim().replace(/\s+/g,'')}
+function gtProf(pos){return PP[nmP(pos)]||''}
+function stProf(pos,desc){var k=nmP(pos);if(desc)PP[k]=desc;else delete PP[k];svP()}
+function edProf(){var pos=$('pos').value.trim();if(!pos){toast('⚠️ 请先填写岗位');return}var desc=gtProf(pos);showMod((desc?'编辑':'新增')+' — '+pos,'<textarea id="m-desc" class="inp" style="min-height:100px;font-size:max(.72rem,16px)">'+(desc||'')+'</textarea><div style="display:flex;gap:6px;margin-top:10px"><div class="btn btn-sm btn-ok" onclick="svPMod()" style="flex:1">💾 保存</div>'+(desc?'<div class="btn btn-sm btn-bad" onclick="dlPMod()">🗑 删除</div>':'')+'</div>')}
+function svPMod(){var pos=$('pos').value.trim(),desc=$('m-desc').value.trim();if(!desc){toast('⚠️ 请输入描述');return}stProf(pos,desc);clMod();onPC();renPList();toast('✅ 已保存')}
+function dlPMod(){stProf($('pos').value.trim(),'');clMod();onPC();renPList();toast('🗑 已删除')}
+function addProf(){showMod('＋ 新增','<input class="inp" id="m-pos" placeholder="岗位名称" style="margin-bottom:6px;font-size:max(.72rem,16px)"><textarea id="m-desc2" class="inp" placeholder="职责描述" style="min-height:80px;font-size:max(.72rem,16px)"></textarea><div class="btn btn-sm btn-ok" onclick="svNProf()" style="margin-top:8px;width:100%">💾 保存</div>')}
+function svNProf(){var pos=$('m-pos').value.trim(),desc=$('m-desc2').value.trim();if(!pos||!desc){toast('⚠️ 请填写完整');return}stProf(pos,desc);clMod();renPList();toast('✅ 已保存')}
+function renPList(){var list=$('prof-list'),keys=Object.keys(PP);if(!keys.length){list.innerHTML='<div style="font-size:.64rem;color:var(--mu);text-align:center;padding:12px">暂无</div>';return}list.innerHTML=keys.map(function(k){return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--sur);border:1px solid var(--brd);gap:6px"><div style="flex:1;min-width:0;font-size:.66rem;font-weight:600;color:var(--tx)">'+k+'</div><div class="btn btn-sm" onclick="edPKey(\''+k+'\')" style="min-height:26px;padding:3px 8px;font-size:.58rem">✏️</div><div class="btn btn-sm btn-bad" onclick="dlPKey(\''+k+'\')" style="min-height:26px;padding:3px 8px;font-size:.58rem">🗑</div></div>'}).join('')}
+function edPKey(k){showMod('编辑 — '+k,'<textarea id="m-desc3" class="inp" style="min-height:100px;font-size:max(.72rem,16px)">'+(PP[k]||'')+'</textarea><div class="btn btn-sm btn-ok" onclick="svEKey(\''+k+'\')" style="margin-top:8px;width:100%">💾 保存</div>')}
+function svEKey(k){var desc=$('m-desc3').value.trim();if(!desc)return;PP[k]=desc;svP();clMod();renPList();toast('✅ 已更新')}
+function dlPKey(k){delete PP[k];svP();renPList();toast('🗑 已删除')}
+
+// ========== MODAL ==========
+function showMod(title,body){$('ovl-c').innerHTML='<div class="modal-close" onclick="clMod()">✕</div><h3>'+title+'</h3>'+body;$('ovl').classList.add('show');document.body.classList.add('modal-open')}
+function clMod(){$('ovl').classList.remove('show');document.body.classList.remove('modal-open')}
+
+// ========== AI CALLS ==========
+function ec(m){var e=EN.find(function(x){return x.id===m});return e&&e.u?e:null}
+async function _stream(cfg,prompt,maxT,onC){
+  var ak=$('key-inp').value.trim()||ldKey(S.model);if(!ak)return null;
+  var ctrl=new AbortController(),t=setTimeout(function(){ctrl.abort()},90000);
+  var resp=await fetch(cfg.u,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+ak},body:JSON.stringify({model:cfg.md,messages:[{role:'user',content:prompt}],temperature:.95,max_tokens:maxT,stream:true})});
+  clearTimeout(t);if(!resp.ok)return null;
+  var reader=resp.body.getReader(),dec=new TextDecoder(),full='',buf='';
+  while(true){var r=await reader.read();if(r.done)break;buf+=dec.decode(r.value,{stream:true});var lines=buf.split('\n');buf=lines.pop();for(var i=0;i<lines.length;i++){var line=lines[i].trim();if(line.startsWith('data:')){var d=line.slice(6).trim();if(d==='[DONE]')continue;try{var j=JSON.parse(d);var c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){full+=c;onC(c,full)}}catch(e){}}}}
+  return full.trim()||null
+}
+async function callAI(prompt,maxT,onC){
+  maxT=maxT||1200;var cfg=ec(S.model);
+  if(onC&&cfg){try{var st=await _stream(cfg,prompt,maxT,onC);if(st&&st.length>10)return st}catch(e){console.warn('stream:',e.message)}}
+  if(cfg){try{var ak=$('key-inp').value.trim()||ldKey(S.model);if(ak){var ctrl=new AbortController(),t=setTimeout(function(){ctrl.abort()},60000);var resp=await fetch(cfg.u,{method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+ak},body:JSON.stringify({model:cfg.md,messages:[{role:'user',content:prompt}],temperature:.95,max_tokens:maxT})});clearTimeout(t);if(resp.ok){var data=await resp.json();if(data.choices&&data.choices[0])return data.choices[0].message.content.trim()}}}catch(e){console.warn(cfg.n,':',e.message)}}
+  if(S.model==='pollinations'||!cfg){try{var shortP=prompt.replace(/以下是同岗位真实实习生写的优秀日志范例[\s\S]*?必须和范例一样真实、具体、有人味：\n\n/g,'').replace(/【写作要求】[\s\S]*$/,'').substring(0,600);var c2=new AbortController(),t2=setTimeout(function(){c2.abort()},90000);var r2=await fetch('https://text.pollinations.ai/'+encodeURIComponent(shortP),{signal:c2.signal,headers:{'Accept':'text/plain'}});clearTimeout(t2);if(r2.ok){var text=await r2.text();if(text&&text.trim().length>10)return text.trim()}}catch(e){console.warn('Pollinations:',e.message)}}
+  return null
+}
+
+// ========== SUGGESTIONS & QUICKFILL ==========
+function onTI(){upWC();if(!S.sug)return;clearTimeout(S.stOut);var c=$('txt').value.trim();if(c.length<4){$('sug-wrap').style.display='none';return}S.stOut=setTimeout(fSug,1000)}
+function upWC(){var c=$('txt').value.replace(/\s/g,'').length;$('wc').textContent=c+' 字'}
+async function fSug(){var pos=$('pos').value.trim()||'实习',c=$('txt').value.trim();if(c.length<4)return;var p='岗位:'+pos+'\n已写:'+c+'\n列出3-5个遗漏任务,每词≤12字,顿号分隔,只输出关键词';try{var t=await callAI(p,200);if(!t)return;var items=t.split(/[、,，\n]/).filter(function(s){return s.trim().length>1&&s.trim().length<20}).slice(0,5);if(!items.length)return;$('sug-list').innerHTML=items.map(function(t,i){return '<span class="tag sug-chip" style="animation-delay:'+(i*.05)+'s" onclick="adSug(this)">+ '+t.trim()+'</span>'}).join('');$('sug-wrap').style.display='block'}catch(e){}}
+function adSug(el){var ta=$('txt'),w=el.textContent.replace('+ ','');if(ta.value.indexOf(w)<0)ta.value=ta.value?ta.value+'、'+w:w;el.style.opacity='.4';el.style.pointerEvents='none';upWC()}
+async function qFill(){var pos=$('pos').value.trim();if(!pos){toast('⚠️ 请先填写岗位');return}toast('🤖 AI 推荐关键词...');var p='岗位:'+pos+'\n列出8-12个日常工作任务,每词≤10字,顿号分隔';try{var t=await callAI(p,300);if(!t)return;var items=t.split(/[、,，\n]/).filter(function(s){return s.trim().length>1}).slice(0,12);$('txt').value=items.join('、');upWC();toast('✅ 已填入 '+items.length+' 个关键词')}catch(e){toast('⚠️ AI 请求失败')}}
+
+// ========== AI 输出清洗 ==========
+function cleanAI(text){
+  if(!text)return text;
+  text=String(text).replace(/\r\n?/g,'\n');
+  var src=text.split('\n'),out=[];
+  for(var i=0;i<src.length;i++){
+    var l=src[i].replace(/\s+$/,'');
+    // 纯装饰符号行整行丢弃（**** ---- #### 等）
+    if(l&&/^[\s*#\/\-=_~·•—]+$/.test(l)&&l.replace(/\s/g,'').length>=3)continue;
+    // 行内连续 3 个以上装饰符号
+    l=l.replace(/[*#=~_]{3,}|-{3,}|\/{3,}/g,'');
+    // 只清理行首尾的 ASCII 装饰符号，保留中文标点
+    l=l.replace(/^[\s*#=~_\/-]+|[\s*#=~_\/-]+$/g,'');
+    out.push(l);
+  }
+  var res=[],blank=0;
+  for(var j=0;j<out.length;j++){
+    if(!out[j]){blank++;if(blank>1)continue}else{blank=0}
+    res.push(out[j]);
+  }
+  return res.join('\n').replace(/^\n+|\n+$/g,'').trim()
+}
+
+// ========== GENERATE ==========
+function gSI(){var inst=[];document.querySelectorAll('#sty-row .tag.on').forEach(function(t){var m={detail:'详细具体,构建生动场景',simple:'简洁利落,每句精准有力',team:'大量着墨团队协作',growth:'以个人成长为主线',story:'加入小故事,有起因经过结果',formal:'正式规范,严谨专业'};if(m[t.dataset.s])inst.push(m[t.dataset.s])});return inst.length?inst.join('；')+'。':'自然写作,像写日记一样真诚。'}
+function gVS(){function p(a){return a[Math.floor(Math.random()*a.length)]}return{persona:p(['认真踏实,每天有新收获','善于观察注重细节','积极乐观充满干劲','沉稳内敛深度思考','幽默风趣但态度认真','刚入行充满好奇心']),structure:p(['总结+举例,细节写场景','按时间顺序,挑最有感触的深入写','分类归纳,反思用对比','做事→体会→改进递进']),reflection:p(['聚焦效率——不够快','聚焦沟通——不清晰','聚焦细致——有遗漏','聚焦心态——急躁紧张','聚焦知识——不了解业务']),planStyle:p(['3条具体行动','朴实不求多','行动+长远目标','首先其次最后'])}}
+function gFS(pos){if(Math.random()<0.2)return'';var p=(pos||'').toLowerCase(),k=null;if(p.indexOf('礼宾')>=0||p.indexOf('前台')>=0||p.indexOf('行李')>=0||p.indexOf('大堂')>=0)k='礼宾';else if(p.indexOf('餐厅')>=0||p.indexOf('中餐')>=0||p.indexOf('厨房')>=0)k='餐厅';else if(p.indexOf('护理')>=0||p.indexOf('养老')>=0||p.indexOf('失能')>=0||p.indexOf('老人')>=0)k='养老';var _e={礼宾:['一、工作主要内容\n\n上门跑服务（送房卡、带客人看房间、换房间、送行李,机器人忙不过来就人工送外卖快递）,寄存服务,减免停车费,转交物品,帮客人叫出租车,晚上登记未取快递和寄存行李。\n\n二、重点细节\n\n减免停车费记得问房间号,机器人送物要输入正确房间号,开口以"请"和"您",上门跑服务要敲门问好。\n\n三、不足之处与反思\n\n有时很忙忘记客人给的信息。英语不好,遇到外国客人就不行了。\n\n四、明日工作计划\n\n继续做好工作,有时间查看酒店英语,多熟悉服务流程和酒店周围环境。'],餐厅:['一、工作主要内容\n\n晚市客流爆满,全程忙得停不下来。有桌客人备注不吃葱姜蒜,上菜时没仔细核对,把带葱姜的菜端上桌,客人投诉,门店免单处理。高峰期两次把15号桌的菜错上到13号桌。当班中途突发异物客诉,菜品里出现头发,经理和主管第一时间安抚客人。\n\n二、重点细节\n\n高峰期再着急也要反复核对桌号、忌口。看主管处理投诉全程冷静有条理,值得学习。\n\n三、不足之处与反思\n\n忙起来专注力下降,上菜前省略核对步骤。一点疏忽叠加就造成客诉,心里特别愧疚。\n\n四、明日工作计划\n\n上菜前强制核对桌号、菜品、忌口三点,再端上桌。'],养老:['一、工作主要内容\n\n熟悉养老社区环境和负责楼层,认识长者名字、房间号与长相。协助带教老师。带老人跳操,互动下象棋。学习带老人上厕所——失能程度不同转移方式不同,轻度可自己拉扶手转身,重度需抱上马桶。学习将长辈从轮椅转移到床上。给老人喂饭,做康复训练,洗脚,生命体征监测。\n\n二、重点细节\n\n学到很多课本上学不到的东西,要随服务对象与自身能力调整。与长辈聊天了解基础信息与失能程度。背诵消毒规范。\n\n三、不足之处与反思\n\n总体适应,但对某些规章制度不了解。带着长辈跳操气氛带了起来。学习到一些细节需消化。\n\n四、明日工作计划\n\n继续熟悉楼层长辈个性习惯,主动请教,做好康复训练和体征监测笔记。'],通用:['一、工作主要内容\n\n到岗打卡后开启活动室门窗灯光,巡查调整各楼层灯光,开启下棋机器人、整理钢琴区座椅。检查影院展板、开启空调,准时播放早操。协助长辈活动,摆放座椅,指导签到。值守前台,发现缺少登记表,参照旧模板补齐。协助水彩课,分发颜料清点人数;准时播放电影。空闲粉碎废纸装订课本。\n\n二、重点细节\n\n服务长辈保持耐心微笑。部分未报名长辈到场名额已满,配合老师耐心解释灵活协调。谨记对待长辈需保持耐心礼貌。\n\n三、不足之处与反思\n\n主动性较强能主动发现缺失表格。但主动学习不足,遇到不会的自己摸索没请教老师。空闲时被动等待。办公能力薄弱效率待提升。\n\n四、明日工作计划\n\n不懂的及时请教,主动学习规范流程。眼勤手快主动分担。多练办公软件提升效率。']};if(!k){var all=['礼宾','餐厅','养老','通用'];k=all[Math.floor(Math.random()*all.length)]}return _e[k][Math.floor(Math.random()*_e[k].length)]}
+
+function _render(text){var s=String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');s=s.replace(/^([一二三四]、[^\n]*)$/gm,'<h3>$1</h3>');return s.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>')}
+
+async function gen(){
+  var name=$('name').value.trim(),pos=$('pos').value.trim(),txt=$('txt').value.trim();
+  if(!txt){toast('⚠️ 请先填写今天做了什么');return}if(!name){toast('⚠️ 请填写姓名');return}
+  if(S.mode==='b'&&!S.brun){rnBatch(name,pos,txt);return}if(S.brun){toast('⚠️ 批量进行中');return}
+
+  var gb=$('gbtn'),gbt=$('gbtxt'),gst=$('gst'),gstt=$('gstxt'),gerr=$('gerr'),rpan=$('rpan');
+  gb.classList.add('dim');gbt.textContent='🤖 AI 生成中...';gst.style.display='flex';gstt.textContent='🤖 AI 撰写中';gerr.style.display='none';rpan.style.display='none';$('sbar').style.display='none';$('imp-btn').style.display='none';
+
+  var v=gVS(),fs=gFS(pos),p='你是一位经验丰富的实习日志专家。';
+  if(fs)p+='以下是同岗位真实实习生写的优秀日志范例,请严格模仿其风格和口吻。\n\n=== 真实范例 ===\n'+fs+'\n=== 范例结束 ===\n\n请根据以下信息撰写一份新的实习日志,必须和范例一样真实、具体、有人味：\n\n';
+  else p+='请根据以下信息撰写一份实习日志,要求非常真实、具体、有人味,像真人写的而非AI生成的：\n\n';
+  var prof=gtProf(pos);p+='姓名：'+name+'\n岗位：'+(pos||'未指定')+'\n';if(prof)p+='此岗位核心职责：'+prof+'\n';
+  p+='今日工作关键词：'+txt+'\n\n【写作要求】\n1. 日志必须包含四个部分：一、工作主要内容 / 二、重点细节 / 三、不足之处与反思 / 四、明日工作计划\n2. '+v.structure+'\n3. 假设你是一个'+v.persona+'\n4. 不足部分'+v.reflection+'\n5. 计划部分'+v.planStyle+'\n6. '+gSI()+'\n7. 整体350-500字\n8. 直接用"一、"开头,不要任何开场白、解释、署名、日期\n9. 必须具体——写真实的数字、事件、情绪,切忌空洞概括\n10. 严禁编造具体时间(如8:00-10:00),除非用户关键词里提到了时间\n11. 严禁使用任何装饰符号(如****、####、----、////等),日志是纯文本\n随机码：v'+Date.now().toString(36);
+
+  var src='local',res='';
+  try{
+    gstt.textContent=S.model==='deepseek'?'🤖 DeepSeek 撰写中...':S.model==='zhipu'?'☯️ 智谱AI 撰写中...':S.model==='doubao'?'🫘 豆包 撰写中...':S.model==='mimo'?'📱 MiMo 撰写中...':'🤖 AI 撰写中...';
+    rpan.style.display='block';$('prev').innerHTML='<span style="color:var(--mu)">⏳ 正在生成<span class="cursor-blink"></span></span>';
+    var streamText='';
+    var aiText=await callAI(p,1500,function(chunk,full){streamText=full;$('prev').innerHTML=_render(streamText)+'<span class="cursor-blink"></span>';$('prev').scrollTop=$('prev').scrollHeight});
+    if(aiText&&aiText.trim().length>=60){res=cleanAI(aiText);src=S.model==='deepseek'?'deepseek':S.model==='zhipu'?'zhipu':S.model==='doubao'?'doubao':S.model==='mimo'?'mimo':'ai'}
+    else if(streamText&&streamText.trim().length>=60){res=cleanAI(streamText);src=S.model==='deepseek'?'deepseek':S.model==='zhipu'?'zhipu':S.model==='doubao'?'doubao':S.model==='mimo'?'mimo':'ai'}
+    else throw new Error('返回内容不足')
+  }catch(e){console.error(e);res=fbGen(name,pos,txt);src='local';if(S.model==='pollinations')toast('⏳ AI超时,已用本地引擎');else{gerr.style.display='block';gerr.textContent='⚠️ AI 暂不可用,已切换本地引擎'}}
+  S.last=res;S.lsrc=src;showRes(res,src);try{svLog({name:name,position:pos,content:txt,result:res,source:src,date:tdy(),created:Date.now()})}catch(e){}
+  gb.classList.remove('dim');gbt.textContent='✨ AI 生成日志';gst.style.display='none';if(src!=='local'&&S.score)scReal(res)
+}
+
+function fbGen(name,pos,txt){var keys=txt.split(/[,，、\s\n]+/).filter(function(s){return s.length>1});var work=keys.length>0?keys.join('、'):(pos||'日常')+'工作';function p(a){return a[Math.floor(Math.random()*a.length)]}var sc=p(['客人突然提出额外需求','设备临时出故障','多位客人同时需要服务','交接时发现信息遗漏','遇到外国客人','临时接到额外任务','老人身体不适','同事临时请假','收到表扬/投诉']);return'一、工作主要内容\n\n'+p(['认真完成了{work}等日常工作,严格按规范操作,确保服务质量达标。','主要负责{work}等工作,在带教老师指导下逐步掌握要领,推进顺利。','今日重点围绕{work}等方面展开工作,通过实操加深了对岗位的理解。','积极投入{work}工作中,主动向同事请教,不断积累实操经验。']).replace(/\{work\}/g,work)+'\n\n二、重点细节\n\n'+p(['在{work}中特别注意了细节把控。比如处理需求时先确认再执行,避免因沟通不清而出错。今天还遇到了{scene},冷静应对后顺利解决。','今天最大收获是在{work}时观察带教老师处理{scene}的方法,学到了实用技巧。自己动手操作了几次,虽不熟练但比之前进步明显。','工作中印象最深的是{scene}这件事。当时有些紧张,但按流程一步步处理,最终顺利解决。这让我意识到平时积累和心态调整的重要性。']).replace(/\{work\}/g,work).replace(/\{scene\}/g,sc)+'\n\n三、不足之处与反思\n\n'+p(['在{work}时因流程不够熟悉导致动作偏慢。今后要提前预习流程、提高效率。','处理{scene}时没有第一时间想到最优方案,绕了弯路。临场应变还需加强。','在{work}中漏掉了一个小环节。今后要养成做完一步检查一步的习惯。','与同事沟通时表达不够清晰造成小误解。今后说话前先在脑中整理清楚。']).replace(/\{work\}/g,work).replace(/\{scene\}/g,sc)+'\n\n四、明日工作计划\n\n'+p(['继续做好{work}等本职工作,重点提升熟练度。主动向老同事请教,多学习多积累。','针对今天不足在{work}方面多加练习。多观察多记录多反思,把经验转化为能力。','继续熟悉工作流程提高效率,在{work}时更细心避免重复犯错,做好工作笔记。','完成日常{work}任务的同时,学习新业务知识,为独立上岗做准备。']).replace(/\{work\}/g,work)}
+
+function showRes(text,src){$('prev').innerHTML=_render(text);$('rsrc').textContent=src==='deepseek'?'· DeepSeek':src==='zhipu'?'· 智谱AI':src==='doubao'?'· 豆包':src==='mimo'?'· MiMo':src==='ai'?'· AI 生成':src==='batch'?'· 批量':src==='enhanced'?'· AI 增强':'· 本地';$('rpan').style.display='block';$('rpan').scrollIntoView({behavior:'smooth'})}
+
+async function scReal(log){try{var p='评估以下实习日志的"真实感",从1-10打分,并给一句改进建议。\n\n日志：\n'+log+'\n\n严格输出：{"score":数字,"tip":"建议"}';var resp=await callAI(p,300);if(!resp)return;var m=resp.match(/\{.*\}/);if(!m)return;var data=JSON.parse(m[0]);S.rscore=data.score;S.rtip=data.tip;shScore(data.score,data.tip)}catch(e){}}
+function shScore(score,tip){var bar=$('sbar'),cls='mi';if(score>=8)cls='hi';else if(score<=4)cls='lo';bar.className='score-bar '+cls;bar.style.display='flex';bar.innerHTML='<span style="font-size:1.1rem;font-weight:900">'+(score>=8?'🔥':score>=5?'👍':'😬')+' '+score+'/10</span><span style="flex:1;font-size:.65rem;font-weight:400;line-height:1.4">'+tip+'</span>';if(score<7)$('imp-btn').style.display='inline-flex';if(score>=9)cfx()}
+
+async function impLog(){if(!S.last){toast('⚠️ 请先生成');return}toast('🔧 AI 增强中...');var p='改写以下实习日志,使其更加真实、具体、有人味。增加具体数字、真实情绪、微小细节。保持四个部分结构。\n\n原文：\n'+S.last+'\n\n改写后(直接用"一、"开头)：';try{var t=await callAI(p,1500);if(t&&t.trim().length>=60){t=cleanAI(t);S.last=t;S.lsrc='enhanced';showRes(t,'enhanced');toast('✅ 已增强')}else toast('⚠️ 增强失败')}catch(e){toast('⚠️ 增强失败')}}
+
+// ========== BATCH ==========
+function setM(m){S.mode=m;$('m-s').style.background=m==='s'?'var(--a1)':'transparent';$('m-s').style.color=m==='s'?'#fff':'var(--mu)';$('m-b').style.background=m==='b'?'var(--a1)':'transparent';$('m-b').style.color=m==='b'?'#fff':'var(--mu)';$('bc').style.display=m==='b'?'block':'none';$('gbtxt').textContent=m==='b'?'⚡ 批量生成':'✨ AI 生成日志';if(m==='b'){initBD()}}
+var _selDays=[];
+function initBD(){renDayList()}
+function addDay(){var v=$('pick-day').value;if(!v)return;if(_selDays.indexOf(v)<0){_selDays.push(v);_selDays.sort();renDayList()}else{toast('⚠️ 已添加过')}}
+function rmDay(ds){_selDays=_selDays.filter(function(d){return d!==ds});renDayList()}
+function deselAllDays(){_selDays=[];renDayList()}
+function renDayList(){
+  var list=$('day-list');if(!_selDays.length){list.innerHTML='<span style="font-size:.55rem;color:var(--mu);padding:4px">点击上方日期 → ＋ 添加</span>';$('sel-count').textContent='已选 0 天';return}
+  list.innerHTML=_selDays.map(function(ds){var parts=ds.split('-');return'<div style="padding:5px 10px;border-radius:14px;background:var(--a1);color:#fff;font-size:.6rem;font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer;touch-action:manipulation" onclick="rmDay(\''+ds+'\')">'+parts[1]+'/'+parts[2]+' ✕</div>'}).join('');
+  $('sel-count').textContent='已选 '+_selDays.length+' 天'
+}
+function cxlBatch(){S.bxl=true}
+function gtDR(){return _selDays.slice()}
+
+async function rnBatch(name,pos,txt){
+  var dts=gtDR();if(!dts.length){toast('⚠️ 请先用日期选择器 ＋ 添加日期');return}var len=dts.length;S.bxl=false;S.brun=true;
+  var gb=$('gbtn'),gbt=$('gbtxt');gb.classList.add('dim');gbt.textContent='⚡ 批量中...';
+  $('rpan').style.display='block';$('prev').innerHTML='';$('bp-wrap').style.display='block';
+  var fill=$('bp-fill'),bs=$('bp-st'),allLogs='',results=[];
+
+  for(var i=0;i<len;i++){if(S.bxl){bs.textContent='已取消 · '+i+'/'+len;break}
+    fill.style.width=(i/len*100)+'%';bs.textContent='生成 '+(i+1)+'/'+len+' · '+(len-i-1)+' 篇剩余';$('gst').style.display='flex';$('gstxt').textContent='🤖 批量 '+(i+1)+'/'+len;
+    var dd=dts[i],v=gVS(),fs=gFS(pos),p='你是一位经验丰富的实习日志专家。';
+    if(fs)p+='以下是同岗位真实实习生写的优秀日志范例,请严格模仿其风格和口吻。\n\n=== 真实范例 ===\n'+fs+'\n=== 范例结束 ===\n\n请根据以下信息撰写一份新的实习日志,必须和范例一样真实、具体、有人味：\n\n';
+    else p+='请根据以下信息撰写一份实习日志,要求非常真实、具体、有人味,像真人写的而非AI生成的：\n\n';
+    var prof=gtProf(pos);p+='姓名：'+name+'\n岗位：'+(pos||'未指定')+'\n日期：'+dd+'\n';if(prof)p+='此岗位核心职责：'+prof+'\n';
+    p+='今日工作关键词：'+txt+'\n\n【写作要求】\n1. 日志必须包含四个部分：一、工作主要内容 / 二、重点细节 / 三、不足之处与反思 / 四、明日工作计划\n2. '+v.structure+'\n3. 假设你是一个'+v.persona+'\n4. 不足部分'+v.reflection+'\n5. 计划部分'+v.planStyle+'\n6. '+gSI()+'\n7. 整体350-500字\n8. 直接用"一、"开头,不要任何开场白、解释、署名、日期\n9. 必须具体——写真实的数字、事件、情绪,切忌空洞概括\n10. 严禁编造具体时间(如8:00-10:00),除非用户关键词里提到了时间\n随机码：v'+Date.now().toString(36)+'_'+i;
+    try{
+      var aiText=await callAI(p,1500);
+      if(aiText&&aiText.trim().length>=60){var log=cleanAI(aiText);results.push({date:dd,text:log});allLogs+='=== '+dd+' ===\n'+log+'\n\n\n';$('prev').innerHTML='<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--brd)"><span style="font-size:.6rem;color:var(--a1);font-weight:700">📅 '+dd+'</span><br><br>'+_render(log)+'</div>'+$('prev').innerHTML;try{svLog({name:name,position:pos,content:txt,result:log,source:S.model,date:dd,created:new Date(dd).getTime()})}catch(e){}}
+      else{var fb=fbGen(name,pos,txt);results.push({date:dd,text:fb});allLogs+='=== '+dd+' ===\n'+fb+'\n\n\n';$('prev').innerHTML='<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--brd)"><span style="font-size:.6rem;color:var(--am);font-weight:700">📅 '+dd+' (本地)</span><br><br>'+_render(fb)+'</div>'+$('prev').innerHTML;try{svLog({name:name,position:pos,content:txt,result:fb,source:'local',date:dd,created:new Date(dd).getTime()})}catch(e){}}
+    }catch(e){var fb2=fbGen(name,pos,txt);results.push({date:dd,text:fb2});allLogs+='=== '+dd+' ===\n'+fb2+'\n\n\n';try{svLog({name:name,position:pos,content:txt,result:fb2,source:'local',date:dd,created:new Date(dd).getTime()})}catch(e){}}
+  }
+  fill.style.width='100%';bs.textContent='✅ 完成 '+results.length+' 篇';$('gst').style.display='none';S.brun=false;gb.classList.remove('dim');gbt.textContent='⚡ 批量生成';$('prev').innerHTML+='<div style="margin-top:10px;text-align:center"><div class="btn btn-sm btn-ok" onclick="dlBatch(\''+name+'\')" style="width:100%">📦 导出全部 '+results.length+' 篇</div></div>';S.last=allLogs;S.lsrc='batch';showRes(allLogs,'batch');toast('✅ 批量完成：'+results.length+' 篇')
+}
+function dlBatch(name){var cnt=(S.last.match(/=== /g)||[]).length;var fn=(name||'实')+'_实习日志_批量'+cnt+'篇.txt';var blob=new Blob([S.last],{type:'text/plain'});var url=URL.createObjectURL(blob);if(/iPad|iPhone|iPod/.test(navigator.userAgent)&&navigator.share){navigator.share({files:[new File([blob],fn,{type:'text/plain'})]}).catch(function(){})}else{var a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a)}setTimeout(function(){URL.revokeObjectURL(url)},60000);toast('📦 已下载')}
+
+// ========== DOCX ==========
+var _crcT=new Array(256);for(var _i=0;_i<256;_i++){var _c=_i;for(var _j=0;_j<8;_j++)_c=_c&1?0xEDB88320^(_c>>>1):_c>>>1;_crcT[_i]=_c}
+function _crc32(d){if(!d||!d.length)return 0;if(!_crcT||_crcT.length<256){_crcT=new Array(256);for(var _i=0;_i<256;_i++){var _c=_i;for(var _j=0;_j<8;_j++)_c=_c&1?0xEDB88320^(_c>>>1):_c>>>1;_crcT[_i]=_c}}var c=0^(-1);for(var i=0;i<d.length;i++)c=(c>>>8)^_crcT[(c^d[i])&0xFF];return(c^(-1))>>>0}
+function _xe(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function _mkZip(files){
+  if(!files||!files.length)return new Uint8Array(0);
+  var lh=[],ch=[],off=0,enc=new TextEncoder();
+  for(var i=0;i<files.length;i++){
+    var nm=enc.encode(files[i].name),d=files[i].data,crc=_crc32(d);
+    var h=new Uint8Array(30+nm.length),v=new DataView(h.buffer);
+    v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,0,true);v.setUint16(8,0,true);
+    v.setUint16(10,0,true);v.setUint16(12,0,true);v.setUint32(14,crc,true);
+    v.setUint32(18,d.length,true);v.setUint32(22,d.length,true);v.setUint16(26,nm.length,true);v.setUint16(28,0,true);
+    h.set(nm,30);lh.push({h:h,d:d,o:off});off+=h.length+d.length;
+    var cd=new Uint8Array(46+nm.length);v=new DataView(cd.buffer);
+    v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,0,true);
+    v.setUint16(10,0,true);v.setUint16(12,0,true);v.setUint16(14,0,true);v.setUint32(16,crc,true);
+    v.setUint32(20,d.length,true);v.setUint32(24,d.length,true);v.setUint16(28,nm.length,true);v.setUint16(30,0,true);
+    v.setUint16(32,0,true);v.setUint16(34,0,true);v.setUint16(36,0,true);v.setUint32(38,0,true);v.setUint32(42,lh[i].o,true);
+    cd.set(nm,46);ch.push(cd);
+  }
+  var ts=0,cds=0;for(var j=0;j<lh.length;j++)ts+=lh[j].h.length+lh[j].d.length;
+  var cdo=ts;for(var k=0;k<ch.length;k++)cds+=ch[k].length;
+  var r=new Uint8Array(ts+cds+22),p=0;
+  for(var m=0;m<lh.length;m++){r.set(lh[m].h,p);p+=lh[m].h.length;r.set(lh[m].d,p);p+=lh[m].d.length}
+  for(var n=0;n<ch.length;n++){r.set(ch[n],p);p+=ch[n].length}
+  var e=new DataView(r.buffer,p,22);e.setUint32(0,0x06054b50,true);e.setUint16(4,0,true);e.setUint16(6,0,true);
+  e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cds,true);e.setUint32(16,cdo,true);e.setUint16(20,0,true);
+  return r;
+}
+function _addPhotos(files,ps,ctXml,drXml){
+  ps+='<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="6" w:space="12" w:color="CCCCCC"/></w:pBdr></w:pPr></w:p><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr><w:t>工作照片（'+_photos.length+'张）</w:t></w:r></w:p>';
+  for(var i=0;i<_photos.length;i++){
+    var ext=(_photos[i].t.split('/')[1]||'jpeg'),rid='rIdImg'+(i+2),fnm='media/image'+(i+1)+'.'+ext;
+    try{var b64=_photos[i].d.split(',')[1]||_photos[i].d,bin=atob(b64),arr=new Uint8Array(bin.length);
+    for(var j=0;j<bin.length;j++)arr[j]=bin.charCodeAt(j);
+    files.push({name:'word/'+fnm,data:arr});
+    if(ctXml.indexOf('Extension="'+ext+'"')<0)ctXml=ctXml.replace('</Types>','<Default Extension="'+ext+'" ContentType="'+_photos[i].t+'"/></Types>');
+    drXml=drXml.replace('</Relationships>','<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="'+fnm+'"/></Relationships>');
+    ps+='<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:pict><v:shape style="width:420pt;height:315pt"><v:imagedata r:id="'+rid+'"/></v:shape></w:pict></w:r></w:p>'}catch(e){}
+  }
+  return {ps:ps,ctXml:ctXml,drXml:drXml}
+}
+function _dateLabel(ds){var p=ds.split('-');return parseInt(p[1])+'月'+parseInt(p[2])+'日'}
+function dlDoc(){if(!S.last){toast('⚠️ 请先生成');return}var rawName=$('name').value.trim()||'实习生',rawPos=$('pos').value.trim()||'实习岗位',name=_xe(rawName),pos=_xe(rawPos),date=$('date').value||'',ds='';if(date){var p=date.split('-');ds=p[0]+'年'+parseInt(p[1])+'月'+parseInt(p[2])+'日'}else{var d=new Date();ds=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'}var ps='';ps+='<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t>实习工作日志</w:t></w:r></w:p>';ps+='<w:p><w:r><w:rPr><w:sz w:val="20"/><w:color w:val="888888"/></w:rPr><w:t xml:space="preserve">岗位：'+pos+'    姓名：'+name+'    日期：'+ds+'</w:t></w:r></w:p>';ps+='<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="CCCCCC"/></w:pBdr></w:pPr></w:p>';var lines=S.last.split('\n');for(var i=0;i<lines.length;i++){var l=lines[i].trim();if(!l){ps+='<w:p/>';continue}if(l.indexOf('一、')===0||l.indexOf('二、')===0||l.indexOf('三、')===0||l.indexOf('四、')===0){ps+='<w:p><w:pPr><w:spacing w:before="200"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="24"/></w:rPr><w:t>'+_xe(l)+'</w:t></w:r></w:p>'}else{ps+='<w:p><w:r><w:rPr><w:sz w:val="22"/></w:rPr><w:t>'+_xe(l)+'</w:t></w:r></w:p>'}}ps+='<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="1" w:color="CCCCCC"/></w:pBdr></w:pPr></w:p>';ps+='<w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:sz w:val="20"/><w:color w:val="888888"/></w:rPr><w:t xml:space="preserve">签名：'+name+'    日期：'+ds+'</w:t></w:r></w:p>';var docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+ps+'</w:body></w:document>';var ctXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';var relsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';var docRelsXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';var enc=new TextEncoder();var files=[{name:'[Content_Types].xml',data:enc.encode(ctXml)},{name:'_rels/.rels',data:enc.encode(relsXml)},{name:'word/document.xml',data:enc.encode(docXml)},{name:'word/_rels/document.xml.rels',data:enc.encode(docRelsXml)}];if(_photos.length){var pr=_addPhotos(files,ps,ctXml,docRelsXml);ps=pr.ps;ctXml=pr.ctXml;docRelsXml=pr.drXml;var docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+ps+'</w:body></w:document>';files[2].data=enc.encode(docXml);files[3].data=enc.encode(docRelsXml);files[0].data=enc.encode(ctXml)}var fn;if(S.lsrc==='batch'){var dts=gtDR();fn=rawName+(dts.length?_dateLabel(dts[0])+'-'+_dateLabel(dts[dts.length-1]):'')+'日志.docx'}else{fn=rawName+'_实习日志_'+ds+'.docx'}var zipData=_mkZip(files);var blob=new Blob([zipData],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});var url=URL.createObjectURL(blob);var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent);if(isIOS&&navigator.share){navigator.share({files:[new File([blob],fn,{type:blob.type})]}).then(function(){toast('📤 已分享')}).catch(function(){})}else{var a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a);toast('📥 '+fn)}setTimeout(function(){URL.revokeObjectURL(url)},60000)}
+
+// ========== COPY ==========
+function cpTxt(){if(!S.last){toast('⚠️ 请先生成');return}var ta=document.createElement('textarea');ta.value=S.last;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('📋 已复制')}
+function cpRich(){if(!S.last){toast('⚠️ 请先生成');return}var n=$('name').value.trim()||'实习生',dt=$('date').value||'',ds='';if(dt){var pt=dt.split('-');ds=pt[0]+'年'+parseInt(pt[1])+'月'+parseInt(pt[2])+'日'}else{var d=new Date();ds=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'}var h='<html><body style="font-family:SimSun,微软雅黑;font-size:14pt;line-height:2.2"><h2 style="text-align:center">实习工作日志</h2><p style="color:#888">姓名：'+n+'  日期：'+ds+'</p><hr style="border:1px solid #ddd">';var lines=S.last.split('\n');for(var i=0;i<lines.length;i++){var l=lines[i].trim();if(!l){h+='<br>';continue}if(l.indexOf('一、')===0||l.indexOf('二、')===0||l.indexOf('三、')===0||l.indexOf('四、')===0){h+='<h3 style="font-size:14pt;margin:18px 0 6px;font-weight:bold">'+l+'</h3>'}else{h+='<p style="margin:4px 0">'+l+'</p>'}}h+='<hr style="border:1px solid #ddd"><p style="text-align:right;color:#888">'+n+'  '+ds+'</p></body></html>';try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([S.last],{type:'text/plain'})})]).then(function(){toast('📋 已复制富文本')}).catch(function(){cpTxt()})}catch(e){cpTxt()}}
+
+// ========== HISTORY ==========
+function renHist(){var s=($('hsearch').value||'').toLowerCase();gtLogs(function(logs){if(s)logs=logs.filter(function(l){return(l.name||'').toLowerCase().indexOf(s)>=0||(l.position||'').toLowerCase().indexOf(s)>=0||(l.result||'').toLowerCase().indexOf(s)>=0});$('hcnt').textContent=logs.length+' 条';var list=$('hlist');if(!logs.length){list.innerHTML='<div style="text-align:center;padding:30px;color:var(--mu);font-size:.7rem">📭 暂无记录</div>';return}list.innerHTML=logs.map(function(l){var d=new Date(l.created||Date.now());return'<div class="hist-item"><input type="checkbox" class="hist-check" value="'+l.id+'" onchange="upSAll()" onclick="event.stopPropagation()"><div style="flex:1;min-width:0" onclick="vwLog('+l.id+')"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:.6rem;color:var(--a1);font-weight:700">'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'</span><span style="font-size:.55rem;color:var(--mu)">'+(l.position||'')+' · '+(l.source||'')+'</span></div><div style="font-size:.68rem;color:var(--tx);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+(l.result||'').substring(0,80)+'...</div></div></div>'}).join('');upSAll()})}
+function vwLog(id){gtLogs(function(logs){var l=logs.find(function(x){return x.id===id});if(l){S.last=l.result;showRes(l.result,l.source);swTab('gen');toast('📄 已加载')}})}
+function togSAll(){var all=$('sall'),checks=document.querySelectorAll('.hist-check');all.checked=!all.checked;for(var i=0;i<checks.length;i++)checks[i].checked=all.checked}
+function togSAllIt(){var on=$('sall').checked,cs=document.querySelectorAll('.hist-check');for(var i=0;i<cs.length;i++)cs[i].checked=on;upSAll()}
+function upSAll(){var checks=document.querySelectorAll('.hist-check'),all=$('sall');if(!checks.length){all.checked=false;$('sall-lbl').style.opacity='.3';return}$('sall-lbl').style.opacity='1';var ac=true;for(var i=0;i<checks.length;i++){if(!checks[i].checked){ac=false;break}}all.checked=ac}
+function delSel(){var checks=document.querySelectorAll('.hist-check:checked');if(!checks.length){toast('⚠️ 请先勾选');return}if(!confirm('删除选中 '+checks.length+' 条？'))return;var ids=[];for(var i=0;i<checks.length;i++)ids.push(parseInt(checks[i].value));var rem=ids.length;for(var j=0;j<ids.length;j++){dlLog(ids[j],function(){rem--;if(rem<=0){renHist();toast('🗑 已删除 '+ids.length+' 条')}})}}
+function expAllDocx(){gtLogs(function(logs){if(!logs.length){toast('⚠️ 无记录');return}var ps='';ps+='<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="36"/></w:rPr><w:t>实习日志合集</w:t></w:r></w:p>';ps+='<w:p><w:r><w:rPr><w:sz w:val="20"/><w:color w:val="888888"/></w:rPr><w:t xml:space="preserve">共 '+logs.length+' 篇 · 导出时间：'+tdy()+'</w:t></w:r></w:p>';for(var i=0;i<logs.length;i++){var l=logs[i],n=_xe(l.name||''),p=_xe(l.position||''),dt=l.date||'';ps+='<w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="6" w:space="12" w:color="CCCCCC"/></w:pBdr></w:pPr></w:p>';ps+='<w:p><w:r><w:rPr><w:b/><w:sz w:val="24"/><w:color w:val="888888"/></w:rPr><w:t xml:space="preserve">第'+(i+1)+'篇 · '+n+' · '+p+' · '+dt+'</w:t></w:r></w:p>';var lines=(l.result||'').split('\n');for(var j=0;j<lines.length;j++){var ln=lines[j].trim();if(!ln){ps+='<w:p/>';continue}if(ln.indexOf('一、')===0||ln.indexOf('二、')===0||ln.indexOf('三、')===0||ln.indexOf('四、')===0){ps+='<w:p><w:pPr><w:spacing w:before="160"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="22"/></w:rPr><w:t>'+_xe(ln)+'</w:t></w:r></w:p>'}else{ps+='<w:p><w:r><w:rPr><w:sz w:val="21"/></w:rPr><w:t>'+_xe(ln)+'</w:t></w:r></w:p>'}}}var dx='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+ps+'</w:body></w:document>';try{var enc=new TextEncoder(),zd=_mkZip([{name:'[Content_Types].xml',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')},{name:'_rels/.rels',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')},{name:'word/document.xml',data:enc.encode(dx)},{name:'word/_rels/document.xml.rels',data:enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>')}]);var fn='实习日志_合集_'+logs.length+'篇.docx',blob=new Blob([zd],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});var url=URL.createObjectURL(blob);if(/iPad|iPhone|iPod/.test(navigator.userAgent)&&navigator.share){navigator.share({files:[new File([blob],fn,{type:blob.type})]}).catch(function(){})}else{var a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();document.body.removeChild(a)}setTimeout(function(){URL.revokeObjectURL(url)},60000);toast('📘 已导出 '+logs.length+' 篇合集')}catch(e){toast('⚠️ 导出失败')}})}
+function clrHist(){if(confirm('确定清空全部历史？不可恢复！')){clLogs(function(){renHist();toast('🗑 已清空')})}}
+function expAll(){gtLogs(function(logs){if(!logs.length){toast('⚠️ 无记录');return}var txt='';logs.forEach(function(l,i){txt+='=== 第'+(i+1)+'条 ===\n姓名：'+(l.name||'')+'\n岗位：'+(l.position||'')+'\n日期：'+(l.date||'')+'\n\n'+l.result+'\n\n\n'});var blob=new Blob([txt],{type:'text/plain'}),url=URL.createObjectURL(blob);if(/iPad|iPhone|iPod/.test(navigator.userAgent)&&navigator.share){navigator.share({files:[new File([blob],'实习日志_全部.txt',{type:'text/plain'})]}).catch(function(){})}else{var a=document.createElement('a');a.href=url;a.download='实习日志_全部.txt';document.body.appendChild(a);a.click();document.body.removeChild(a)}setTimeout(function(){URL.revokeObjectURL(url)},60000);toast('📦 已导出 '+logs.length+' 条')})}
+
+// ========== CONFETTI ==========
+function cfx(){var colors=['#a78bfa','#818cf8','#c084fc','#34d399','#fbbf24','#60a5fa','#f59e0b'];var wrap=document.createElement('div');wrap.className='cfx-wrap';for(var i=0;i<25;i++){var p=document.createElement('div');p.className='cfx';p.style.left=Math.random()*100+'%';p.style.top=-(Math.random()*30)+'px';p.style.background=colors[Math.floor(Math.random()*colors.length)];p.style.animationDelay=Math.random()*.4+'s';p.style.animationDuration=(1.2+Math.random()*1.2)+'s';wrap.appendChild(p)}document.body.appendChild(wrap);setTimeout(function(){wrap.remove()},2200)}
+
+// ========== QUICK TEMPLATE ==========
+function qTpl(pos,keys){$('pos').value=pos;$('txt').value=keys;onPC();upWC();toast('📋 已填入「'+pos+'」模板')}
+
+// ========== PHOTOS ==========
+var _photos=[];
+function prevPhotos(){var files=$('photos-inp').files;_photos=[];var c=$('photo-prev');c.innerHTML='';for(var i=0;i<Math.min(files.length,5);i++){(function(f,idx){var r=new FileReader();r.onload=function(e){_photos.push({n:f.name,d:e.target.result,t:f.type});var img=document.createElement('img');img.src=e.target.result;img.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--brd)';c.appendChild(img)};r.readAsDataURL(f)})(files[i],i)}}
+function clearPhotos(){_photos=[];$('photo-prev').innerHTML='';$('photos-inp').value=''}
+
+// ========== SURPRISE ME ==========
+function surpriseMe(){
+  var names=['王豪','陈俊杰','李蕊','代柳安','张伟','刘洋','赵敏','周杰'];
+  var positions=['酒店礼宾','中餐实习生','养老护理员','前台接待','客房服务','失能楼层护理员','活动专员','工程部实习生','财务实习生','人事助理','销售实习生','行政文员','西餐实习生','大堂吧实习生'];
+  var allKeys=[[],[]];
+  for(var k in QT){allKeys[0].push(k);allKeys[1]=allKeys[1].concat(QT[k])}
+  var pos=positions[Math.floor(Math.random()*positions.length)];
+  var keys=[];for(var i=0;i<4+Math.floor(Math.random()*6);i++){keys.push(allKeys[1][Math.floor(Math.random()*allKeys[1].length)])}
+  keys=[...new Set(keys)];
+  $('name').value=names[Math.floor(Math.random()*names.length)];
+  $('pos').value=pos;$('txt').value=keys.join('、');
+  // 随机勾2个风格
+  var tags=document.querySelectorAll('#sty-row .tag');tags.forEach(function(t){t.classList.remove('on')});
+  var idxs=[];while(idxs.length<2){var ri=Math.floor(Math.random()*tags.length);if(idxs.indexOf(ri)<0)idxs.push(ri)}
+  idxs.forEach(function(i){tags[i].classList.add('on')});
+  onPC();upWC();
+  // 切到单篇模式
+  if(S.mode==='b')setM('s');
+  setTimeout(function(){gen()},400)
+}
+
+// ========== READ ALOUD ==========
+function readAloud(){
+  if(!S.last){toast('⚠️ 请先生成日志');return}
+  if(!window.speechSynthesis){toast('⚠️ 浏览器不支持朗读');return}
+  window.speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(S.last.replace(/<[^>]*>/g,'').replace(/[一|二|三|四]、/g,''));
+  u.lang='zh-CN';u.rate=.9;u.pitch=1;
+  window.speechSynthesis.speak(u);toast('🔊 正在朗读...')
+}
+
+// ========== PWA ==========
+var _std=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+var _deferred=null;
+function pushH(st){if(!_std)return;try{history.pushState(st,'',location.href)}catch(e){}}
+function initPWA(){
+  if(_std)document.documentElement.classList.add('standalone');
+  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){navigator.serviceWorker.register('./sw.js').catch(function(){})}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();_deferred=e;showPwa(true)});
+  window.addEventListener('appinstalled',function(){_std=true;_deferred=null;showPwa(false);toast('✅ 已安装到桌面')});
+  window.addEventListener('popstate',function(){
+    if($('ovl')&&$('ovl').classList.contains('show')){clMod();pushH({app:1});return}
+    if(S.tab!=='gen')swTab('gen')
+  });
+  showPwa(!!_deferred);
+}
+function showPwa(can){
+  var b=$('pwa-btn');if(b)b.style.display=can?'flex':'none';
+  var st=$('pwa-state'),ds=$('pwa-desc'),ib=$('pwa-install2');if(!st)return;
+  if(_std){st.textContent='已安装';ds.textContent='当前就是 App 模式，桌面图标可直接打开';if(ib)ib.style.display='none';return}
+  if(can){st.textContent='安装到桌面';ds.textContent='点右侧「安装」，把本页加到手机桌面';if(ib)ib.style.display='inline-flex';return}
+  st.textContent='添加到主屏幕';
+  ds.textContent='Android 用 Chrome 打开 → 菜单「添加到主屏幕」；iPhone 用 Safari → 分享 → 添加到主屏幕';
+  if(ib)ib.style.display='none'
+}
+function doInstall(){
+  if(_deferred){var d=_deferred;_deferred=null;d.prompt();showPwa(false);return}
+  toast(_std?'✅ 已在 App 模式':'📲 请在浏览器菜单里选「添加到主屏幕」')
+}
+
+// ========== TOAST ==========
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('show')},2200)}
+boot();
+</script>
+</body>
+</html>
