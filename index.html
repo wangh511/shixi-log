@@ -208,10 +208,10 @@ input[type="date"]{color-scheme:dark}body.light input[type="date"]{color-scheme:
     <div class="row2"><input class="inp" id="name" placeholder="你的姓名"><input class="inp" type="date" id="date"><input class="inp" id="pos" placeholder="实习岗位" oninput="onPC();" style="grid-column:1/-1"></div>
     <div id="prof-area" style="display:none;grid-column:1/-1;margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(167,139,250,.03);border:1px solid rgba(167,139,250,.07);font-size:.64rem;color:var(--tx2)"><span id="prof-desc"></span><span style="color:var(--a1);cursor:pointer;margin-left:6px;white-space:nowrap" onclick="edProf()">✏️</span></div>
     <!-- 照片上传 -->
-    <input type="file" id="photos-inp" accept="image/*" multiple onchange="prevPhotos()" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden">
+
     <div class="card" style="margin-top:8px"><div class="card-lbl">🖼️ 工作照片 <span style="font-weight:400;font-size:.52rem;color:var(--mu)">（可选，最多5张）</span></div>
       <div id="photo-prev" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
-      <div style="display:flex;gap:6px;align-items:center"><label class="btn btn-sm" for="photos-inp" style="cursor:pointer">📁 选择照片</label><div class="btn btn-sm btn-gh" onclick="clearPhotos()">清空</div><span id="photo-cnt" style="font-size:.58rem;color:var(--mu)">0/5</span></div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><div style="position:relative;display:inline-flex;border-radius:9px;overflow:hidden"><div class="btn btn-sm" style="pointer-events:none">📁 选择照片</div><input type="file" id="photos-inp" accept="image/*" multiple onchange="prevPhotos(event)" onclick="toast('📂 正在打开相册…')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;border:0;padding:0"></div><div style="position:relative;display:inline-flex;border-radius:9px;overflow:hidden"><div class="btn btn-sm" style="pointer-events:none">📷 拍照</div><input type="file" id="camera-inp" accept="image/*" capture="environment" onchange="prevPhotos(event)" onclick="toast('📷 正在打开相机…')" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;border:0;padding:0"></div><div class="btn btn-sm btn-gh" onclick="clearPhotos()">清空</div><span id="photo-cnt" style="font-size:.58rem;color:var(--mu)">0/5</span></div>
     </div>
     <div class="tag-row" style="grid-column:1/-1;margin-top:6px"><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('酒店礼宾','迎宾接待、帮客人提行李、回答客人咨询、安排车辆、快递收发、寄存服务')">🏨 礼宾</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('中餐实习生','迎宾引座、点菜下单、上菜服务、清理桌面、收银结账、摆台撤台')">🍽️ 中餐</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('养老护理员','老人日常护理、协助用餐、测量血压体温、翻身拍背、康复训练、陪老人聊天')">🧓 护理</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('前台接待','办理入住退房、接听电话、处理预订、解答客人问询、行李寄存、账单核对')">🛎️ 前台</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('客房服务','打扫客房、更换床品、补充客房用品、检查设施、处理客人需求、消毒清洁')">🛏️ 客房</span></div>
   </div>
@@ -288,7 +288,7 @@ input[type="date"]{color-scheme:dark}body.light input[type="date"]{color-scheme:
   <div class="card" style="text-align:center;padding:20px 16px;margin-top:6px;border-color:rgba(167,139,250,.1)">
     <div style="font-size:.55rem;color:var(--mu);letter-spacing:.18em;margin-bottom:4px">DESIGNED & ENGINEERED BY</div>
     <div style="font-size:1.2rem;font-weight:900;background:linear-gradient(135deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:2px 0;letter-spacing:.06em">王 豪 · ELmer</div>
-    <div style="font-size:.55rem;color:var(--mu);margin-top:2px">✦ WH v4 Pro · 实习日志 AI · build 1203 ✦</div>
+    <div style="font-size:.55rem;color:var(--mu);margin-top:2px">✦ WH v4 Pro · 实习日志 AI · build 1204 ✦</div>
     <div style="margin-top:8px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap"><span style="font-size:.58rem;color:var(--a1);opacity:.5">5引擎</span><span style="font-size:.58rem;color:var(--a2);opacity:.5">·</span><span style="font-size:.58rem;color:var(--a3);opacity:.5">Few-Shot</span><span style="font-size:.58rem;color:var(--a2);opacity:.5">·</span><span style="font-size:.58rem;color:var(--a1);opacity:.5">流式输出</span><span style="font-size:.58rem;color:var(--a2);opacity:.5">·</span><span style="font-size:.58rem;color:var(--a3);opacity:.5">ZIP⚡DOCX</span></div>
   </div>
 </div>
@@ -590,8 +590,8 @@ function qTpl(pos,keys){$('pos').value=pos;$('txt').value=keys;onPC();upWC();toa
 // ========== PHOTOS ==========
 var _photos=[];
 function setPhotoCnt(){var el=$('photo-cnt');if(el)el.textContent=_photos.length+'/5'}
-function prevPhotos(){
-  var inp=$('photos-inp'),files=inp.files;
+function prevPhotos(ev){
+  var inp=(ev&&ev.target&&ev.target.files)?ev.target:$('photos-inp'),files=inp.files;
   if(!files||!files.length)return;
   var room=5-_photos.length;
   if(room<=0){toast('⚠️ 最多 5 张，先删掉一张');inp.value='';return}
@@ -637,7 +637,7 @@ function addThumb(item){
   box.appendChild(img);box.appendChild(del);
   $('photo-prev').appendChild(box)
 }
-function clearPhotos(){_photos=[];$('photo-prev').innerHTML='';$('photos-inp').value='';setPhotoCnt()}
+function clearPhotos(){_photos=[];$('photo-prev').innerHTML='';['photos-inp','camera-inp'].forEach(function(id){var el=$(id);if(el)el.value=''});setPhotoCnt()}
 
 // ========== SURPRISE ME ==========
 function surpriseMe(){
