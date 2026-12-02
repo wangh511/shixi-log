@@ -1,9 +1,7 @@
 /* 实习日志 Pro · Service Worker
-   导航请求绕过 HTTP 缓存；新版本激活时强制已打开页面刷新一次。 */
-var CACHE = 'sjlog-pwa-v4';
+   页面缓存优先，后台更新；新版本安装时预取最新 HTML，避免弱网卡住。 */
+var CACHE = 'sjlog-pwa-v5';
 var ASSETS = [
-  './',
-  './index.html',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -11,11 +9,22 @@ var ASSETS = [
   './apple-touch-icon.png'
 ];
 
+function ft(u, ms) {
+  var c = new AbortController();
+  var t = setTimeout(function () { c.abort(); }, ms);
+  return fetch(new Request(u, { cache: 'reload', signal: c.signal }))
+    .then(function (r) { clearTimeout(t); return r; })
+    .catch(function () { clearTimeout(t); return null; });
+}
+
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(ASSETS.map(function (u) {
-        return new Request(u, { cache: 'reload' });
+      var list = ASSETS.concat(['./index.html', './']);
+      return Promise.all(list.map(function (u) {
+        return ft(u, 6000).then(function (r) {
+          if (r && r.ok) return c.put(u, r);
+        });
       }));
     }).then(function () {
       return self.skipWaiting();
@@ -33,18 +42,6 @@ self.addEventListener('activate', function (e) {
       }));
     }).then(function () {
       return self.clients.claim();
-    }).then(function () {
-      // 让仍打开的旧页面直接换成新版本（只跳一次）
-      return self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    }).then(function (list) {
-      return Promise.all(list.map(function (c) {
-        try {
-          var u = new URL(c.url);
-          if (u.searchParams.get('swv') === CACHE) return null;
-          u.searchParams.set('swv', CACHE);
-          return c.navigate(u.href).catch(function () {});
-        } catch (err) { return null; }
-      }));
     })
   );
 });
@@ -59,13 +56,20 @@ self.addEventListener('fetch', function (e) {
 
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req, { cache: 'no-store' }).then(function (res) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
-        return res;
-      }).catch(function () {
-        return caches.match('./index.html').then(function (hit) {
-          return hit || caches.match('./');
+      caches.match('./index.html').then(function (hit) {
+        var net = fetch(req).then(function (res) {
+          if (res && res.ok) {
+            var cp = res.clone();
+            caches.open(CACHE).then(function (c) { c.put('./index.html', cp); });
+          }
+          return res;
+        });
+        if (hit) {
+          net.catch(function () {});
+          return hit;
+        }
+        return net.catch(function () {
+          return caches.match('./');
         });
       })
     );
@@ -77,8 +81,8 @@ self.addEventListener('fetch', function (e) {
       if (hit) return hit;
       return fetch(req).then(function (res) {
         if (res && res.status === 200 && res.type === 'basic') {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (c) { c.put(req, copy); });
+          var cp = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(req, cp); });
         }
         return res;
       });
