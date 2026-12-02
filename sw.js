@@ -1,6 +1,6 @@
 /* 实习日志 Pro · Service Worker
    只缓存同源静态资源；AI 接口等跨域请求直接放行，不缓存。 */
-var CACHE = 'sjlog-pwa-v1';
+var CACHE = 'sjlog-pwa-v2';
 var ASSETS = [
   './',
   './index.html',

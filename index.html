@@ -208,10 +208,10 @@ input[type="date"]{color-scheme:dark}body.light input[type="date"]{color-scheme:
     <div class="row2"><input class="inp" id="name" placeholder="你的姓名"><input class="inp" type="date" id="date"><input class="inp" id="pos" placeholder="实习岗位" oninput="onPC();" style="grid-column:1/-1"></div>
     <div id="prof-area" style="display:none;grid-column:1/-1;margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(167,139,250,.03);border:1px solid rgba(167,139,250,.07);font-size:.64rem;color:var(--tx2)"><span id="prof-desc"></span><span style="color:var(--a1);cursor:pointer;margin-left:6px;white-space:nowrap" onclick="edProf()">✏️</span></div>
     <!-- 照片上传 -->
-    <input type="file" id="photos-inp" accept="image/*" multiple onchange="prevPhotos()" style="display:none">
+    <input type="file" id="photos-inp" accept="image/*" multiple onchange="prevPhotos()" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden">
     <div class="card" style="margin-top:8px"><div class="card-lbl">🖼️ 工作照片 <span style="font-weight:400;font-size:.52rem;color:var(--mu)">（可选，最多5张）</span></div>
       <div id="photo-prev" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
-      <div style="display:flex;gap:6px"><div class="btn btn-sm" onclick="$('photos-inp').click()">📁 选择照片</div><div class="btn btn-sm btn-gh" onclick="clearPhotos()">清空</div></div>
+      <div style="display:flex;gap:6px;align-items:center"><label class="btn btn-sm" for="photos-inp" style="cursor:pointer">📁 选择照片</label><div class="btn btn-sm btn-gh" onclick="clearPhotos()">清空</div><span id="photo-cnt" style="font-size:.58rem;color:var(--mu)">0/5</span></div>
     </div>
     <div class="tag-row" style="grid-column:1/-1;margin-top:6px"><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('酒店礼宾','迎宾接待、帮客人提行李、回答客人咨询、安排车辆、快递收发、寄存服务')">🏨 礼宾</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('中餐实习生','迎宾引座、点菜下单、上菜服务、清理桌面、收银结账、摆台撤台')">🍽️ 中餐</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('养老护理员','老人日常护理、协助用餐、测量血压体温、翻身拍背、康复训练、陪老人聊天')">🧓 护理</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('前台接待','办理入住退房、接听电话、处理预订、解答客人问询、行李寄存、账单核对')">🛎️ 前台</span><span class="tag" style="font-size:.58rem;opacity:.6" onclick="qTpl('客房服务','打扫客房、更换床品、补充客房用品、检查设施、处理客人需求、消毒清洁')">🛏️ 客房</span></div>
   </div>
@@ -445,7 +445,7 @@ function gFS(pos){if(Math.random()<0.2)return'';var p=(pos||'').toLowerCase(),k=
 function _render(text){var s=String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');s=s.replace(/^([一二三四]、[^\n]*)$/gm,'<h3>$1</h3>');return s.replace(/\n\n/g,'<br><br>').replace(/\n/g,'<br>')}
 
 async function gen(){
-  var name=$('name').value.trim(),pos=$('pos').value.trim(),txt=$('txt').value.trim();
+  var name=$('name').value.trim(),pos=$('pos').value.trim(),txt=$('txt').value.trim(),day=$('date').value||tdy();
   if(!txt){toast('⚠️ 请先填写今天做了什么');return}if(!name){toast('⚠️ 请填写姓名');return}
   if(S.mode==='b'&&!S.brun){rnBatch(name,pos,txt);return}if(S.brun){toast('⚠️ 批量进行中');return}
 
@@ -455,7 +455,7 @@ async function gen(){
   var v=gVS(),fs=gFS(pos),p='你是一位经验丰富的实习日志专家。';
   if(fs)p+='以下是同岗位真实实习生写的优秀日志范例,请严格模仿其风格和口吻。\n\n=== 真实范例 ===\n'+fs+'\n=== 范例结束 ===\n\n请根据以下信息撰写一份新的实习日志,必须和范例一样真实、具体、有人味：\n\n';
   else p+='请根据以下信息撰写一份实习日志,要求非常真实、具体、有人味,像真人写的而非AI生成的：\n\n';
-  var prof=gtProf(pos);p+='姓名：'+name+'\n岗位：'+(pos||'未指定')+'\n';if(prof)p+='此岗位核心职责：'+prof+'\n';
+  var prof=gtProf(pos);p+='姓名：'+name+'\n岗位：'+(pos||'未指定')+'\n日期：'+day+'\n';if(prof)p+='此岗位核心职责：'+prof+'\n';
   p+='今日工作关键词：'+txt+'\n\n【写作要求】\n1. 日志必须包含四个部分：一、工作主要内容 / 二、重点细节 / 三、不足之处与反思 / 四、明日工作计划\n2. '+v.structure+'\n3. 假设你是一个'+v.persona+'\n4. 不足部分'+v.reflection+'\n5. 计划部分'+v.planStyle+'\n6. '+gSI()+'\n7. 整体350-500字\n8. 直接用"一、"开头,不要任何开场白、解释、署名、日期\n9. 必须具体——写真实的数字、事件、情绪,切忌空洞概括\n10. 严禁编造具体时间(如8:00-10:00),除非用户关键词里提到了时间\n11. 严禁使用任何装饰符号(如****、####、----、////等),日志是纯文本\n随机码：v'+Date.now().toString(36);
 
   var src='local',res='';
@@ -468,7 +468,7 @@ async function gen(){
     else if(streamText&&streamText.trim().length>=60){res=cleanAI(streamText);src=S.model==='deepseek'?'deepseek':S.model==='zhipu'?'zhipu':S.model==='doubao'?'doubao':S.model==='mimo'?'mimo':'ai'}
     else throw new Error('返回内容不足')
   }catch(e){console.error(e);res=fbGen(name,pos,txt);src='local';if(S.model==='pollinations')toast('⏳ AI超时,已用本地引擎');else{gerr.style.display='block';gerr.textContent='⚠️ AI 暂不可用,已切换本地引擎'}}
-  S.last=res;S.lsrc=src;showRes(res,src);try{svLog({name:name,position:pos,content:txt,result:res,source:src,date:tdy(),created:Date.now()})}catch(e){}
+  S.last=res;S.lsrc=src;showRes(res,src);try{svLog({name:name,position:pos,content:txt,result:res,source:src,date:day,created:Date.now()})}catch(e){}
   gb.classList.remove('dim');gbt.textContent='✨ AI 生成日志';gst.style.display='none';if(src!=='local'&&S.score)scReal(res)
 }
 
@@ -558,7 +558,8 @@ function _addPhotos(files,ps,ctXml,drXml){
     files.push({name:'word/'+fnm,data:arr});
     if(ctXml.indexOf('Extension="'+ext+'"')<0)ctXml=ctXml.replace('</Types>','<Default Extension="'+ext+'" ContentType="'+_photos[i].t+'"/></Types>');
     drXml=drXml.replace('</Relationships>','<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="'+fnm+'"/></Relationships>');
-    ps+='<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:pict><v:shape style="width:420pt;height:315pt"><v:imagedata r:id="'+rid+'"/></v:shape></w:pict></w:r></w:p>'}catch(e){}
+    var pw=420,ph=315;if(_photos[i].w&&_photos[i].h){var _r=Math.min(420/_photos[i].w,315/_photos[i].h);pw=Math.round(_photos[i].w*_r);ph=Math.round(_photos[i].h*_r)}
+    ps+='<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:pict><v:shape style="width:'+pw+'pt;height:'+ph+'pt"><v:imagedata r:id="'+rid+'"/></v:shape></w:pict></w:r></w:p>'}catch(e){}
   }
   return {ps:ps,ctXml:ctXml,drXml:drXml}
 }
@@ -570,8 +571,8 @@ function cpTxt(){if(!S.last){toast('⚠️ 请先生成');return}var ta=document
 function cpRich(){if(!S.last){toast('⚠️ 请先生成');return}var n=$('name').value.trim()||'实习生',dt=$('date').value||'',ds='';if(dt){var pt=dt.split('-');ds=pt[0]+'年'+parseInt(pt[1])+'月'+parseInt(pt[2])+'日'}else{var d=new Date();ds=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'}var h='<html><body style="font-family:SimSun,微软雅黑;font-size:14pt;line-height:2.2"><h2 style="text-align:center">实习工作日志</h2><p style="color:#888">姓名：'+n+'  日期：'+ds+'</p><hr style="border:1px solid #ddd">';var lines=S.last.split('\n');for(var i=0;i<lines.length;i++){var l=lines[i].trim();if(!l){h+='<br>';continue}if(l.indexOf('一、')===0||l.indexOf('二、')===0||l.indexOf('三、')===0||l.indexOf('四、')===0){h+='<h3 style="font-size:14pt;margin:18px 0 6px;font-weight:bold">'+l+'</h3>'}else{h+='<p style="margin:4px 0">'+l+'</p>'}}h+='<hr style="border:1px solid #ddd"><p style="text-align:right;color:#888">'+n+'  '+ds+'</p></body></html>';try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([h],{type:'text/html'}),'text/plain':new Blob([S.last],{type:'text/plain'})})]).then(function(){toast('📋 已复制富文本')}).catch(function(){cpTxt()})}catch(e){cpTxt()}}
 
 // ========== HISTORY ==========
-function renHist(){var s=($('hsearch').value||'').toLowerCase();gtLogs(function(logs){if(s)logs=logs.filter(function(l){return(l.name||'').toLowerCase().indexOf(s)>=0||(l.position||'').toLowerCase().indexOf(s)>=0||(l.result||'').toLowerCase().indexOf(s)>=0});$('hcnt').textContent=logs.length+' 条';var list=$('hlist');if(!logs.length){list.innerHTML='<div style="text-align:center;padding:30px;color:var(--mu);font-size:.7rem">📭 暂无记录</div>';return}list.innerHTML=logs.map(function(l){var d=new Date(l.created||Date.now());return'<div class="hist-item"><input type="checkbox" class="hist-check" value="'+l.id+'" onchange="upSAll()" onclick="event.stopPropagation()"><div style="flex:1;min-width:0" onclick="vwLog('+l.id+')"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:.6rem;color:var(--a1);font-weight:700">'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'</span><span style="font-size:.55rem;color:var(--mu)">'+(l.position||'')+' · '+(l.source||'')+'</span></div><div style="font-size:.68rem;color:var(--tx);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+(l.result||'').substring(0,80)+'...</div></div></div>'}).join('');upSAll()})}
-function vwLog(id){gtLogs(function(logs){var l=logs.find(function(x){return x.id===id});if(l){S.last=l.result;showRes(l.result,l.source);swTab('gen');toast('📄 已加载')}})}
+function renHist(){var s=($('hsearch').value||'').toLowerCase();gtLogs(function(logs){if(s)logs=logs.filter(function(l){return(l.name||'').toLowerCase().indexOf(s)>=0||(l.position||'').toLowerCase().indexOf(s)>=0||(l.result||'').toLowerCase().indexOf(s)>=0});$('hcnt').textContent=logs.length+' 条';var list=$('hlist');if(!logs.length){list.innerHTML='<div style="text-align:center;padding:30px;color:var(--mu);font-size:.7rem">📭 暂无记录</div>';return}list.innerHTML=logs.map(function(l){var d=l.date?new Date(l.date+'T00:00:00'):new Date(l.created||Date.now());return'<div class="hist-item"><input type="checkbox" class="hist-check" value="'+l.id+'" onchange="upSAll()" onclick="event.stopPropagation()"><div style="flex:1;min-width:0" onclick="vwLog('+l.id+')"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:.6rem;color:var(--a1);font-weight:700">'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'</span><span style="font-size:.55rem;color:var(--mu)">'+(l.position||'')+' · '+(l.source||'')+'</span></div><div style="font-size:.68rem;color:var(--tx);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+(l.result||'').substring(0,80)+'...</div></div></div>'}).join('');upSAll()})}
+function vwLog(id){gtLogs(function(logs){var l=logs.find(function(x){return x.id===id});if(l){S.last=l.result;S.lsrc=l.source;if(l.name)$('name').value=l.name;if(l.position)$('pos').value=l.position;if(l.date)$('date').value=l.date;onPC();$('sbar').style.display='none';$('imp-btn').style.display='none';showRes(l.result,l.source);swTab('gen');toast('📄 已加载')}})}
 function togSAll(){var all=$('sall'),checks=document.querySelectorAll('.hist-check');all.checked=!all.checked;for(var i=0;i<checks.length;i++)checks[i].checked=all.checked}
 function togSAllIt(){var on=$('sall').checked,cs=document.querySelectorAll('.hist-check');for(var i=0;i<cs.length;i++)cs[i].checked=on;upSAll()}
 function upSAll(){var checks=document.querySelectorAll('.hist-check'),all=$('sall');if(!checks.length){all.checked=false;$('sall-lbl').style.opacity='.3';return}$('sall-lbl').style.opacity='1';var ac=true;for(var i=0;i<checks.length;i++){if(!checks[i].checked){ac=false;break}}all.checked=ac}
@@ -588,8 +589,55 @@ function qTpl(pos,keys){$('pos').value=pos;$('txt').value=keys;onPC();upWC();toa
 
 // ========== PHOTOS ==========
 var _photos=[];
-function prevPhotos(){var files=$('photos-inp').files;_photos=[];var c=$('photo-prev');c.innerHTML='';for(var i=0;i<Math.min(files.length,5);i++){(function(f,idx){var r=new FileReader();r.onload=function(e){_photos.push({n:f.name,d:e.target.result,t:f.type});var img=document.createElement('img');img.src=e.target.result;img.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--brd)';c.appendChild(img)};r.readAsDataURL(f)})(files[i],i)}}
-function clearPhotos(){_photos=[];$('photo-prev').innerHTML='';$('photos-inp').value=''}
+function setPhotoCnt(){var el=$('photo-cnt');if(el)el.textContent=_photos.length+'/5'}
+function prevPhotos(){
+  var inp=$('photos-inp'),files=inp.files;
+  if(!files||!files.length)return;
+  var room=5-_photos.length;
+  if(room<=0){toast('⚠️ 最多 5 张，先删掉一张');inp.value='';return}
+  var list=Array.prototype.slice.call(files).slice(0,room),pending=list.length;
+  toast('🖼️ 正在处理 '+list.length+' 张…');
+  list.forEach(function(f){
+    shrinkImg(f,function(item){
+      if(item){_photos.push(item);addThumb(item)}
+      if(--pending===0){inp.value='';setPhotoCnt();toast('✅ 已添加 '+_photos.length+' 张')}
+    })
+  })
+}
+function shrinkImg(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(e){
+    var raw=e.target.result,img=new Image();
+    img.onload=function(){
+      try{
+        var max=1600,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+        if(Math.max(w,h)>max){var s=max/Math.max(w,h);w=Math.round(w*s);h=Math.round(h*s)}
+        var cv=document.createElement('canvas');cv.width=w;cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        var type=(file.type==='image/png')?'image/png':'image/jpeg';
+        cb({n:file.name,d:cv.toDataURL(type,.85),t:type,w:w,h:h});
+      }catch(err){cb({n:file.name,d:raw,t:file.type||'image/jpeg',w:img.width||0,h:img.height||0})}
+    };
+    img.onerror=function(){toast('⚠️ '+file.name+' 格式不支持，请换 JPG/PNG');cb(null)};
+    img.src=raw;
+  };
+  fr.onerror=function(){toast('⚠️ 读取失败：'+file.name);cb(null)};
+  fr.readAsDataURL(file)
+}
+function addThumb(item){
+  var box=document.createElement('div');
+  box.style.cssText='position:relative;width:56px;height:56px;border-radius:8px;overflow:hidden;border:1px solid var(--brd);flex-shrink:0';
+  var img=document.createElement('img');
+  img.src=item.d;img.decoding='async';
+  img.style.cssText='width:100%;height:100%;object-fit:cover;display:block';
+  var del=document.createElement('div');
+  del.textContent='✕';
+  del.style.cssText='position:absolute;top:1px;right:1px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:.55rem;display:flex;align-items:center;justify-content:center;cursor:pointer';
+  del.onclick=function(ev){ev.stopPropagation();var i=_photos.indexOf(item);if(i>=0)_photos.splice(i,1);box.remove();setPhotoCnt()};
+  box.appendChild(img);box.appendChild(del);
+  $('photo-prev').appendChild(box)
+}
+function clearPhotos(){_photos=[];$('photo-prev').innerHTML='';$('photos-inp').value='';setPhotoCnt()}
 
 // ========== SURPRISE ME ==========
 function surpriseMe(){
